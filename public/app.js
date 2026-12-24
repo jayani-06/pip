@@ -200,7 +200,7 @@ const trial = () => `<section class="wrap"><h1>How I’d find out if Pip works</
 ].map(([p, h, x, w]) => `<div>${draw(p, '')}<h3>${h}</h3><p>${x}</p><p class="small"><strong>What would worry me:</strong> ${w}</p></div>`).join('')}</div>
 <h2 class="sub">In what order</h2><ol class="stages"><li><b>Five pairs, one week.</b> I watch and listen. Do they understand it without help? Where do they stop?</li><li><b>Thirty pairs, four weeks.</b> Do they come back when nobody reminds them? Is anything getting heavier?</li><li><b>A fair test.</b> For half the problems, chosen by chance, Pip picks the question. For the rest, the friend does. Dev isn’t told which until the end.</li></ol>
 <p class="small mute" style="max-width:64ch">The numbers of pairs are starting points, not a calculation. A real study would need a proper sample size, consent, ethics approval, and a clinician in charge of safety.</p>
-<h2 class="sub">What I left out, and why</h2><ul class="plainlist"><li><strong>Streaks and points.</strong> They reward coming back. I want people to need Pip less.</li><li><strong>An AI that answers.</strong> It would be easier to build, but then nobody learns to coach.</li><li><strong>A message box for the coach.</strong> Then it’s just chat, and advice comes straight back in.</li></ul><p style="margin-top:22px"><a class="btn main" href="#example">Open the example pair</a></p></section>${foot}`;
+<p style="margin-top:22px"><a class="btn main" href="#example">Open the example pair</a></p></section>${foot}`;
 
 // ---------- two devices (server version only) ----------
 let token = '', me = null, L = {}, busy = false, okay = false; // okay: they told Pip to carry on, so don't ask again this round
