@@ -223,3 +223,6 @@ section.pairs{padding-bottom:0;margin-bottom:0}
 .mine3{display:flex;flex-wrap:wrap;gap:14px 44px;margin-top:12px;padding:18px 24px;background:#fffdf6;border-radius:var(--hand)}.mine3 .big{font:600 34px/1.1 Cormorant,Georgia,serif}.mine3>p{flex-basis:100%;margin:0}
 .pips{max-width:520px;margin:14px auto 16px!important;padding:10px 18px;background:#fcecc088;border-radius:var(--hand)}.pips p{margin:2px auto}
 @media(max-width:760px){.crowd{grid-template-columns:1fr}.person{grid-template-columns:62px 1fr;padding:14px}.person>img{width:62px}}
+
+/* the same screen after a tap: change what changed, without fading everything in again */
+.panel.still,.still .opts button,.still .scene1,.still .face1{animation:none!important}
