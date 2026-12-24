@@ -1,0 +1,15 @@
+{
+  "name": "pip",
+  "version": "1.0.0",
+  "description": "Coaching without a conversation: a coach shapes how someone thinks without the two ever talking.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js",
+    "build": "node web/build.js"
+  }
+}
