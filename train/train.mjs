@@ -1,4 +1,4 @@
-// Teaches lib/mind.js what each habit, and a heavy moment, sounds like. Run: node train/train.mjs
+// Teaches lib/mind.js what a heavy or worrying moment sounds like. The coaching itself uses no model. Run: node train/train.mjs
 // The examples were written by Claude, not collected from people.
 import { readFileSync, writeFileSync } from 'node:fs'; import { initModel } from '@energetic-ai/embeddings'; import { modelSource } from '@energetic-ai/model-embeddings-en';
 const L=(f)=>readFileSync(new URL(`examples/${f}.txt`, import.meta.url),'utf8').trim().split('\n'); const m=await initModel(modelSource);
@@ -8,7 +8,6 @@ export function fit(P,N,W,l2=0.0015,it=1500){const d=P[0].length,X=[...P,...N],y
  for(let t=0;t<it;t++){const g=new Float64Array(d);let gb=0;for(let i=0;i<X.length;i++){let z=b;for(let j=0;j<d;j++)z+=w[j]*X[i][j];const e=(1/(1+Math.exp(-z))-y[i])*ws[i]/S;gb+=e;for(let j=0;j<d;j++)g[j]+=e*X[i][j]}const lr=8;for(let j=0;j<d;j++)w[j]-=lr*(g[j]+l2*w[j]);b-=lr*gb}return{w:[...w],b}}
 export const score=(c,v)=>{let z=c.b;for(let j=0;j<v.length;j++)z+=c.w[j]*v[j];return 1/(1+Math.exp(-z))};
 const H=['options','facts','view','wrong','cost','test','stuck','harsh','spiral'],E={};for(const f of [...H,'plain','danger','hurt','heavy','ordinary'])E[f]=await emb(L(f));
-export const C={};for(const h of H){const N=[...E.plain,...E.ordinary],o=H.filter((x)=>x!==h).flatMap((x)=>E[x]);C[h]=fit(E[h],[...N,...o],[...N.map(()=>1),...o.map(()=>.35)])}
-const K=['ahead','person','past','self','loop'],KE=Object.fromEntries(K.map((k)=>[k,null]));for(const k of K)KE[k]=await emb(L(`moment-${k}`));export const D={};for(const k of K){const o=K.filter((x)=>x!==k).flatMap((x)=>KE[x]);D[k]=fit(KE[k],o,o.map(()=>1))}
-const calm=[...E.ordinary,...E.plain,...H.flatMap((h)=>E[h])],cw=[...E.ordinary.map(()=>1.5),...E.plain.map(()=>1),...H.flatMap((h)=>E[h].map(()=>.4))];C.worry=fit([...E.danger,...E.hurt,...E.heavy],calm,cw);
-if(process.argv[1].endsWith('train.mjs'))writeFileSync(new URL('../lib/weights.js',import.meta.url),`// Made by train/train.mjs. One small classifier for each habit, plus one for heavy or worrying words.\nexport const WEIGHTS = ${JSON.stringify(Object.fromEntries(Object.entries(C).map(([k,c])=>[k,{b:+c.b.toFixed(4),w:c.w.map((x)=>+x.toFixed(3))}])))};\n// What kind of moment it is: something ahead, another person, something that happened, yourself, or a worry going round.\nexport const KIND = ${JSON.stringify(Object.fromEntries(Object.entries(D).map(([k,c])=>[k,{b:+c.b.toFixed(4),w:c.w.map((x)=>+x.toFixed(3))}])))};\n`);
+const calm=[...E.ordinary,...E.plain,...H.flatMap((h)=>E[h])],cw=[...E.ordinary.map(()=>1.5),...E.plain.map(()=>1),...H.flatMap((h)=>E[h].map(()=>.4))];
+export const worry=fit([...E.danger,...E.hurt,...E.heavy],calm,cw);
+if(process.argv[1].endsWith('train.mjs'))writeFileSync(new URL('../lib/weights.js',import.meta.url),`// Made by train/train.mjs: what heavy or worrying words sound like.\nexport const WORRY = ${JSON.stringify({b:+worry.b.toFixed(4),w:worry.w.map((x)=>+x.toFixed(3))})};\n`);

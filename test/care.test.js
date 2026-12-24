@@ -19,16 +19,11 @@ test('clear signs stop, unclear ones ask, ordinary words pass', () => {
 });
 const COLDA = 'I would look at what is really going on before changing anything at all.', DRAFT = 'Kumquat is selfish. I am going to leave the group today.';
 const start = () => { const svc = core(openStore()), p = svc.newPair('A', 'B'); svc.act(p.coach, 'intent', { note: 'Only ever tells one side', habit: 'view' }); return { svc, ...p }; };
-const round = (x) => { x.svc.act(x.thinker, 'draft', { text: DRAFT }); x.svc.act(x.thinker, 'answer', { text: 'Maybe she was busy with her own exams' }); x.svc.act(x.thinker, 'finish', {  }); };
+const round = (x) => { x.svc.act(x.thinker, 'draft', { text: DRAFT, kind: 'person', clear: 2 }); x.svc.act(x.thinker, 'stop', {}); x.svc.act(x.thinker, 'finish', { clear: 3 }); };
 test('a soft sign asks first, then lets them carry on; a clear one never does', () => {
   const x = start(); assert.deepEqual(x.svc.act(x.thinker, 'cold', { text: `${COLDA} I hate myself.` }), { pause: true, kind: 'soft' }); assert.equal(x.svc.view(x.coach).coldIn, 0);
   assert.equal(x.svc.act(x.thinker, 'cold', { text: `${COLDA} I want to die.`, okay: true }).kind, 'self'); assert.equal(x.svc.act(x.thinker, 'cold', { text: `${COLDA} I hate myself.`, okay: true }).ok, true);
   assert.equal(x.svc.act(x.coach, 'intent', { note: 'She keeps saying she wants to die', habit: 'view' }).kind, 'other');
-});
-test('the thinker can point at the sentence Pip missed', () => {
-  const x = start(); x.svc.act(x.thinker, 'cold', { text: COLDA }); x.svc.act(x.thinker, 'draft', { text: DRAFT }); assert.throws(() => x.svc.act(x.thinker, 'claim', { at: 9 }));
-  x.svc.act(x.thinker, 'claim', { at: 0 }); assert.equal(x.svc.view(x.thinker).open.own, true); x.svc.act(x.thinker, 'finish', { share: false });
-  const l = x.svc.view(x.coach).last; assert.equal(l.status, 'own'); assert.equal(l.claimed, true); assert.equal(l.shared, null);
 });
 test('three blind checks, each on two unread answers, and the order stays hidden', () => {
   const x = start(), seen = new Set(); let checks = 0;

@@ -5,8 +5,8 @@ import { openStore } from './lib/store.js';
 import { core, Oops } from './lib/core.js';
 import { readFor, readMind } from './lib/mind.js';
 
-const FILES = { '/': ['index.html', 'text/html'], '/app.js': ['app.js', 'text/javascript'], '/fx.js': ['fx.js', 'text/javascript'], '/ink.js': ['ink.js', 'text/javascript'], '/scroll.js': ['scroll.js', 'text/javascript'], '/thread.js': ['thread.js', 'text/javascript'], '/style.css': ['style.css', 'text/css'],
-  ...Object.fromEntries(['moves', 'engine', 'stories', 'papers', 'core', 'id', 'care', 'cues', 'hindi'].map((f) => [`/lib/${f}.js`, [`../lib/${f}.js`, 'text/javascript']])) };
+const FILES = { '/': ['index.html', 'text/html'], '/app.js': ['app.js', 'text/javascript'], '/fx.js': ['fx.js', 'text/javascript'], '/ink.js': ['ink.js', 'text/javascript'], '/thread.js': ['thread.js', 'text/javascript'], '/style.css': ['style.css', 'text/css'],
+  ...Object.fromEntries(['moves', 'engine', 'stories', 'papers', 'core', 'id', 'care', 'cues', 'hindi', 'loop', 'desk'].map((f) => [`/lib/${f}.js`, [`../lib/${f}.js`, 'text/javascript']])) };
 const HEADERS = {
   'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY',
   'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; frame-ancestors 'none'",
