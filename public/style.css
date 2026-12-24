@@ -155,3 +155,5 @@ section.pairs{padding-bottom:0;margin-bottom:0}
 .linked .air{min-height:clamp(250px,36vh,430px);flex:none}
 @media(max-width:760px){.linked .air{min-height:225px}.linked .crane{height:46%}.linked .them{height:40%}.dots button{min-height:44px}}
 @media(max-width:520px){.phone{min-height:356px}}
+.pitch h1{font-size:clamp(36px,3.9vw,54px);text-wrap:wrap}.pitch h1 span{display:block}.phone .face .ask{font-size:21px}.phone{min-height:300px}.split{align-items:start;padding-top:18px}.pitch{padding-top:clamp(18px,8vh,84px)}.phone .top{height:86px}.yours .top{height:106px}.pair{padding-top:100px}.dots{margin-top:8px}.dots button{min-height:38px}
+@media(max-width:900px){.pitch{padding-top:8px}.pitch h1{font-size:clamp(35px,10.4vw,52px)}.dots button{min-height:44px}}@media(max-width:520px){.phone{min-height:340px}.phone .top{height:78px}.yours .top{height:98px}.pair{padding-top:92px}}
