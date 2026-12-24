@@ -216,3 +216,10 @@ section.pairs{padding-bottom:0;margin-bottom:0}
 @media(max-width:760px){.bet{grid-template-columns:1fr;gap:6px}.bet img{max-width:270px;margin:auto}.measures{grid-template-columns:1fr}.askbox{padding:12px}.askbox img{width:84px}}
 .clue .which{margin-top:22px}.clue .main+.small{margin-top:14px}.know.learnt{padding:18px 20px;margin-top:14px!important}
 .know.learnt{border-radius:var(--hand)}
+
+/* ---------- one coach, many people ---------- */
+.many .tour{margin:0 0 18px!important;width:fit-content}.many .lead{max-width:52ch}.tour a{color:var(--ink)}
+.crowd{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;margin-top:14px}.person{display:grid;grid-template-columns:78px 1fr;gap:14px;padding:16px 18px;color:var(--ink);text-decoration:none;background:#fffdf7;border-radius:var(--hand);box-shadow:0 4px 12px #3a344e1f;transition:translate .2s}.person:hover{translate:0 -3px}.person>img{width:78px;height:auto}.person h3{margin:0 0 2px}.person p{margin:2px 0}.person .now{font-weight:600}.person.is-ask,.person.is-reach{background:#fcecc0}.person.is-back{background:#e6def5}.person.is-quiet{box-shadow:none}.person .seen{margin-top:10px}.person ul{list-style:none;margin:2px 0 0;padding:0;font-size:16px}.tint{filter:hue-rotate(175deg) saturate(.75)}
+.mine3{display:flex;flex-wrap:wrap;gap:14px 44px;margin-top:12px;padding:18px 24px;background:#fffdf6;border-radius:var(--hand)}.mine3 .big{font:600 34px/1.1 Cormorant,Georgia,serif}.mine3>p{flex-basis:100%;margin:0}
+.pips{max-width:520px;margin:14px auto 16px!important;padding:10px 18px;background:#fcecc088;border-radius:var(--hand)}.pips p{margin:2px auto}
+@media(max-width:760px){.crowd{grid-template-columns:1fr}.person{grid-template-columns:62px 1fr;padding:14px}.person>img{width:62px}}
