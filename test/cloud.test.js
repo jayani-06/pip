@@ -30,3 +30,4 @@ test('distress is never written down, and pairs expire', { skip }, async () => {
   assert.ok(!(await raw('HGET', k, 'd')).includes('messed')); const ttl = await raw('TTL', k); assert.ok(ttl > 89 * 86400 && ttl <= 90 * 86400);
 });
 test('new pairs are limited', { skip }, async () => { for (let i = 0; i < 20; i++) await svc.newPair('A', 'B', 'many'); await assert.rejects(svc.newPair('A', 'B', 'many'), { status: 429 }); });
+test('delete removes the record for both', { skip }, async () => { const p = await svc.newPair('A', 'B', 'del'); await svc.act(p.thinker, 'delete', {}); await assert.rejects(svc.view(p.coach), { status: 401 }); assert.equal(await raw('EXISTS', `pip:pair:${p.coach.split('~')[0]}`), 0); });

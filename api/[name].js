@@ -18,7 +18,7 @@ async function answer(req) {
   const name = new URL(req.url, 'http://x').pathname.split('/').pop(), token = String(req.headers['x-token'] || '');
   if (name === 'ready') return { ready: Boolean(svc) };
   if (!svc) throw new Oops('The shared notebook isn’t connected yet.', 503);
-  if (name === 'me' && req.method === 'GET') return svc.view(token);
+  if (name === 'me' && req.method === 'GET') return svc.view(token, req.headers['x-lang']);
   if (req.method !== 'POST') throw new Oops('Not found.', 404);
   const b = await read(req);
   if (name !== 'new') return svc.act(token, name, b);

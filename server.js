@@ -5,7 +5,7 @@ import { openStore } from './lib/store.js';
 import { core, Oops } from './lib/core.js';
 
 const FILES = { '/': ['index.html', 'text/html'], '/app.js': ['app.js', 'text/javascript'], '/fx.js': ['fx.js', 'text/javascript'], '/style.css': ['style.css', 'text/css'],
-  ...Object.fromEntries(['moves', 'engine', 'stories', 'papers', 'core', 'id'].map((f) => [`/lib/${f}.js`, [`../lib/${f}.js`, 'text/javascript']])) };
+  ...Object.fromEntries(['moves', 'engine', 'stories', 'papers', 'core', 'id', 'care', 'cues', 'hindi'].map((f) => [`/lib/${f}.js`, [`../lib/${f}.js`, 'text/javascript']])) };
 const HEADERS = {
   'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY',
   'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; frame-ancestors 'none'",
@@ -31,7 +31,7 @@ export function createServer({ file = ':memory:' } = {}) {
     const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',')[0];
     if (req.method === 'POST' && !okWrite(ip)) throw new Oops('Too many requests. Wait a minute and try again.', 429);
     const token = String(req.headers['x-token'] || '');
-    if (path === '/api/me' && req.method === 'GET') return svc.view(token);
+    if (path === '/api/me' && req.method === 'GET') return svc.view(token, req.headers['x-lang']);
     if (req.method !== 'POST') throw new Oops('Not found.', 404);
     const b = await body(req);
     if (path === '/api/new') { if (!okCreate(ip)) throw new Oops('Too many new pairs. Wait a minute.', 429); return svc.newPair(b.name, b.thinkerName); }
