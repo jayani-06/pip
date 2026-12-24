@@ -9,7 +9,7 @@ Needs Node 22.13 or newer. There is nothing to install.
 ```
 npm start      # http://localhost:3000
 npm test
-node web/build.js   # makes site/, the website version with no server
+node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 ```
 
 - **Stories:** six invented people, eight short scenes each, played with taps.
