@@ -15,6 +15,9 @@ node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 
 - **Start:** two names make two private links. The coach picks what they have seen the friend do, approves about three questions, and guesses which one will help most. The friend says what they need: settle a feeling, think something through, or get started. Pip brings one thing at a time, and they tap how it landed.
 - **The coach's side:** results open after every three ordinary visits, together, with no dates and no words. Hard moments never show. The coach can swap a question, guess again, pack one small thing for a hard day, and practise on made-up friends.
+- **The clue:** for one problem at a time, the friend can ask the coach to pick a question. Only the kind of thing and one optional line go across. The coach picks from up to five questions that fit, can't add a message, and later sees how it felt.
+- **Example pair** (`#example`): made-up people played through the real rules, so one person can try both sides.
+- **How I'd find out if Pip works** (`#test`): the riskiest guess, what to measure, and what would count against it.
 - **The friend's side:** what helped comes first next time. On a later visit Pip asks "Looking back, did it help?", because getting away from a problem can feel lighter too.
 - **Examples:** six practice rounds with 18 guesses, and six invented friends where you watch one question work.
 - **Why it works:** the papers behind each choice, and what they do not show.
@@ -25,6 +28,7 @@ node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 - `lib/loop.js` the coaching: plain rules, no AI. Pip asks a question, the person taps clearer, the same, heavier, "I don't know" or "this isn't me", and that tap decides what comes next. It ends in one small step, and the next visit starts with how that step went
 - `lib/nest.js` hard moments and getting started: what Pip offers, what it remembers, and the second look
 - `art/friend.js` the friend's drawings: 24 scenes, 18 faces and 3 needs. Run `python3 art/render.py try- face- need-` to repaint them
+- `lib/clue.js` which questions fit a clue, and what the coach has learned. `lib/example.js` plays the example pair
 - `lib/practice.js` the practice rounds. Their answers are our own idea of good coaching, not checked by anyone trained in counselling
 - `lib/desk.js` one pair kept in memory, for the cloud and for practising alone
 - `lib/engine.js` spots a habit in a draft, guards what Pip carries, strips contact details
