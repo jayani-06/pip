@@ -19,7 +19,7 @@ node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 
 ## Where things are
 
-- `lib/moves.js` six thinking habits and their questions
+- `lib/moves.js` nine thinking habits (six for decisions, three for hard moments), their questions, and why each works
 - `lib/engine.js` spots a habit in a draft, guards what Pip carries, strips contact details
 - `lib/care.js` notices when someone may need a person, not a question
 - `lib/cues.js` the phrases that show each habit
@@ -40,8 +40,8 @@ node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 
 ## Known limits
 
-- **Safety:** phrases (`lib/care.js`) stop a session when the sign is clear. A small model (`lib/mind.js`) reads meaning and can only make Pip ask. On 15 new messages with indirect signs, phrases caught 0 and both together caught 8. They also asked on 1 of 15 ordinary messages. So it still misses many, and a "Not okay right now?" button and the helpline are on every writing screen. Clinicians should design the real thing.
-- **Habits:** on 30 new sentences, phrases (`lib/cues.js`) spotted 8 and both together 22, with 2 wrong hits in 60 checks. The thinker can still tap "I already thought of that".
+- **Safety:** phrases (`lib/care.js`) stop a session when the sign is clear. A small model (`lib/mind.js`) reads meaning and can only make Pip ask. In one test on 15 new messages with indirect signs, phrases caught 0 and both together caught 8. In a later test, after retraining, both together caught 11 of 15 different messages. Each time they also asked on 1 of 15 ordinary ones. So it still misses many, and a "Not okay right now?" button and the helpline are on every writing screen. Clinicians should design the real thing.
+- **Habits:** on 45 new sentences, phrases (`lib/cues.js`) spotted 12 and both together 35, with 4 wrong hits in 162 checks. The thinker can still tap "I already thought of that".
 - Claude wrote the training examples (`train/examples/`) and the test sentences, so these numbers are a rough guide, not a study.
 - The model reads English only. Hindi and Tamil rely on phrases.
 - A private link is the login. Anyone who has it can open that side.

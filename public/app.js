@@ -147,7 +147,7 @@ const result = () => { const st = status(); return `<div class="fin">${pic(LOTUS
 const MEANS = { own: 'They thought of it before Pip asked. That’s the goal.', asked: 'Pip’s question got them there.', missing: 'No answer this time. That’s fine.' };
 const STARTERS = ['Someone upset me when ', "I can't decide between ", 'I messed up when ', "I've decided to "];
 const side = (x) => `<p class="mute small">${x === 'you' ? 'You’re the coach now' : 'You’re the friend now'}</p>`;
-const pickOne = (act, on, variant, o) => `<div class="opts">${MOVES.map((m) => `<button data-a="${act}" data-v="${m.id}" aria-pressed="${on === m.id}">${esc(m.sees)}</button>`).join('')}</div>${on ? `<div class="hint"><p class="small">Pip will ask ${o}</p><p class="q">${esc(wording(on, variant))}</p><button class="text" data-a="${act === 'lhabit' ? 'lword' : 'reword'}">Try another question</button></div>` : ''}`;
+const pickOne = (act, on, variant, o) => `${[['decide', 'When deciding'], ['hard', 'When it gets hard']].map(([g, name]) => `<h3 class="group">${name}</h3><div class="opts">${MOVES.filter((m) => m.group === g).map((m) => `<button data-a="${act}" data-v="${m.id}" aria-pressed="${on === m.id}">${esc(m.sees)}</button>`).join('')}</div>`).join('')}${on ? `<div class="hint"><p class="small">Pip will ask ${o}</p><p class="q">${esc(wording(on, variant))}</p>${variant === moveById[on].start ? `<p class="small whyq">${esc(moveById[on].why)}</p>` : ''}<button class="text" data-a="${act === 'lhabit' ? 'lword' : 'reword'}">Try another question</button></div>` : ''}`;
 const OWN = [
   { by: 'them', pip: 'p-away', html: () => `${side()}<h2>What’s on your mind?</h2><div class="row" style="margin-top:10px">${STARTERS.map((t) => `<button data-a="starter" data-v="${esc(t)}" style="min-height:44px;padding:8px 14px;font-weight:400">${esc(t.trim())}…</button>`).join('')}</div><textarea id="draft" class="left" data-k="draft" maxlength="2000" aria-label="What’s on your mind" placeholder="Tap a starter, or just write">${esc(R.draft)}</textarea><p class="mute small">The coach will never see this.${mode === 'live' ? ' Pip’s server reads it for signs you may need support, and doesn’t keep it.' : ''}</p>${helpLine()}`, ok: () => R.draft.trim().length >= 30 || 'Write a sentence or two first.', next: 'Pass to the coach' },
   { by: 'coach', pip: 'p-coach', html: () => `${side('you')}<h2>What does your friend tend to do?</h2>${pickOne('ownhabit', R.habit, R.variant, 'them')}`, ok: () => Boolean(R.habit) || 'Pick one first.', next: 'Send Pip' },
@@ -191,8 +191,9 @@ function play(fresh) {
 function turn(step) { R.step = step; play(); ping(step); window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }); }
 
 // ---------- why it works ----------
-const why = () => `<section class="wrap"><h1>Why it works</h1><p style="margin-top:10px">Six ideas from psychology papers. Tap one to see what was found, and how far to trust it.</p>
-<div class="papers">${PAPERS.map((p) => `<details><summary>${esc(p.did)}</summary><p>${esc(p.found)}</p><p class="small"><strong>${esc(p.sure)}.</strong> ${esc(p.limit)}</p><p class="small"><a href="${esc(p.url)}">${esc(p.cite)}</a></p></details>`).join('')}</div>
+const papers = (part) => `<div class="papers">${PAPERS.filter((p) => (p.part || 'pip') === part).map((p) => `<details><summary>${esc(p.did)}</summary><p>${esc(p.found)}</p><p class="small"><strong>${esc(p.sure)}.</strong> ${esc(p.limit)}</p><p class="small"><a href="${esc(p.url)}">${esc(p.cite)}</a></p></details>`).join('')}</div>`;
+const why = () => `<section class="wrap"><h1>Why it works</h1><p style="margin-top:10px">The psychology behind Pip. Tap a card to see what was found, and how far to trust it.</p>
+<h2 class="sub">How Pip works</h2>${papers('pip')}<h2 class="sub">Where the questions come from</h2>${papers('ask')}
 <div class="removed"><div><h3>${esc(REMOVED.did)}</h3><p>${esc(REMOVED.found)}</p><p class="small">${esc(REMOVED.limit)} <a href="${esc(REMOVED.url)}">${esc(REMOVED.cite)}</a></p></div>${pic('pip-tilt')}</div></section>
 <section class="wrap two"><div class="stack"><h2>What we don’t know yet</h2><p>These papers support the parts. Nobody has tested Pip itself. The next step is a trial with real pairs.</p></div><div class="stack"><h2>What Pip is not</h2><p>It isn’t therapy. If someone writes about hurting themselves, Pip stops and shows a helpline. That check will miss things, so the helpline is on every writing screen.</p></div></section>${foot}`;
 
@@ -304,7 +305,7 @@ const acts = {
   feel(e) { R.feel = e.dataset.v; hop('.pip', R.feel === 'notme' ? 'no' : 'hop'); ping({ helped: 5, much: 2, notme: 1 }[R.feel]); play(); },
   lfeel(e) { L.feel = e.dataset.v; live(); },
   share(e) { R.share = e.dataset.v === 'yes'; hop('.crane'); ping(5); play(); if (status() !== 'missing') burst(18); if (R.own) mem.add('own'); },
-  ownhabit(e) { R.habit = e.dataset.v; R.variant = 0; ping(3); play(); }, reword() { R.variant += 1; hop('.pip'); ping(2); play(); },
+  ownhabit(e) { R.habit = e.dataset.v; R.variant = moveById[R.habit].start; ping(3); play(); }, reword() { R.variant += 1; hop('.pip'); ping(2); play(); },
   starter(e) { R.draft = e.dataset.v; play(); const t = $('#draft'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); },
   tip() { R.tip = true; play(); },
   solo() { stopPaint(); clearTimeout(show?.t); solo(); window.scrollTo({ top: 0 }); },
@@ -313,7 +314,7 @@ const acts = {
     if (!(await copyText(e.dataset.v))) { const l = $('.link'); if (l && e.dataset.v === l.dataset.v) { getSelection().selectAllChildren(l); toast('Your browser blocked copying. The link is selected, so press Ctrl+C.'); } else toast('Your browser blocked copying. Copy it from the address bar instead.'); return; }
     const b = e.classList.contains('link') ? $('#copy') : e, was = b.dataset.was ??= b.textContent; b.textContent = t('Copied'); ping(5); toast('Link copied'); setTimeout(() => { if (b.isConnected) b.textContent = was; }, 2500);
   },
-  lhabit(e) { L.habit = e.dataset.v; L.variant = 0; live(); }, lword() { L.variant += 1; live(); }, ledit() { L = { edit: true }; live(); }, lcancel() { L = {}; live(); },
+  lhabit(e) { L.habit = e.dataset.v; L.variant = moveById[L.habit].start; live(); }, lword() { L.variant += 1; live(); }, ledit() { L = { edit: true }; live(); }, lcancel() { L = {}; live(); },
   lintent: () => sendLive('intent', { note: L.note, habit: L.habit, variant: L.variant }), lpick: (e) => sendLive('pick', { choice: e.dataset.v }),
   lsend: (e) => sendLive(e.dataset.v, { text: L.text }), ltip() { L.tip = true; live(); }, lnone() { L.none = L.planned = true; L.share = false; live(); }, lunplan() { L.planned = L.none = false; L.share = null; live(); }, lskip() { L = { skip: true }; live(); }, lagain() { L = {}; live(); },
   lplan() { if ((L.answer || '').trim().split(/\s+/).length < 6) throw new Error('Write a few more words, or tap “No answer today”.'); L.planned = true; live(); },
