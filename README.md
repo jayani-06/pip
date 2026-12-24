@@ -42,7 +42,7 @@ node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 
 ## Known limits
 
-- **The loop:** `test/loop.test.js` walks all 257,540 paths from every starting point. Each one ends within five questions, never repeats a question, never asks one the coach unticked, always includes the coach's question and a small step unless the person stops, and stops after two "heavier" taps. That shows the rules hold, not that they help anyone.
+- **The loop:** `test/loop.test.js` walks all 257,540 paths from every starting point. Each one ends within five questions, never repeats a question, never asks one the coach unticked, includes the coach's question and a small step unless the person stops (a round that only looks for a smaller step skips the coach's question), and stops after two "heavier" taps. That shows the rules hold, not that they help anyone.
 - **Safety:** phrases (`lib/care.js`) stop a session when the sign is clear. The small model can only make Pip ask. On 35 new messages, both together caught 9 of 10 worrying ones and also asked on 3 of 25 ordinary ones. It asks at most once a round. It still misses some, so a "Not okay right now?" button and the helpline are on every writing screen. Clinicians should design the real thing.
 - Claude wrote the training examples (`train/examples/`) and the test sentences, so these numbers are a rough guide, not a study.
 - The model reads English only. Hindi and Tamil rely on phrases.
