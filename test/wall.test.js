@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import { createServer } from '../server.js';
 const srv = createServer(); await new Promise((r) => srv.listen(0, r)); test.after(() => srv.close());
 const call = async (path, token, body) => { const r = await fetch(`http://localhost:${srv.address().port}/api/${path}`, { method: body ? 'POST' : 'GET', headers: { 'x-token': token || '' }, body: body && JSON.stringify(body) }); return { status: r.status, ...(await r.json()) }; };
-const pair = async () => { const p = await call('new', '', { name: 'A', thinkerName: 'B' }); await call('intent', p.coach, { note: 'Zebra note: only ever tells one side', habit: 'view' }); return p; };
+// Behaves like a browser with its own cookies.
+const device = () => { const jar = {}; return async (path, at, body) => { const r = await fetch(`http://localhost:${srv.address().port}/api/${path}`, { method: body ? 'POST' : 'GET', headers: { 'x-token': at || '', cookie: Object.entries(jar).map((c) => c.join('=')).join('; ') }, body: body && JSON.stringify(body) }); for (const c of r.headers.getSetCookie()) { assert.match(c, /HttpOnly; Secure; SameSite=Strict/); const [n, v] = c.split(';')[0].split(/=(.*)/); if (v) jar[n] = v; else delete jar[n]; } const d = await r.json(); assert.ok(!/"(key|pass)"/.test(JSON.stringify(d)), 'the page never sees a key'); return { status: r.status, jar, ...d }; }; };
+const pair = async () => { const a = device(), b = device(), c = await a('new', '', { name: 'A', thinkerName: 'B' }), t = await b('claim', (await a('me', c.at)).invite, {}), p = { coach: Object.values(c.jar)[0], thinker: Object.values(t.jar)[0] }; await call('intent', p.coach, { note: 'Zebra note: only ever tells one side', habit: 'view' }); return p; };
 const COLD = 'I would look at what is really going on before changing anything at all.';
 
 const write = (p, text, x = {}) => call('draft', p.thinker, { text, kind: 'person', clear: 2, ...x });

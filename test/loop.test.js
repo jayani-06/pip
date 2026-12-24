@@ -64,7 +64,7 @@ test('the coach is called only when something needs changing', () => {
   assert.equal(a(), 'fine'); assert.equal(a(r()), 'fine'); assert.equal(a(r({ asks: [{ stage: 'wide', v: 0, feel: 'notme' }] })), 'wrong'); assert.equal(a(rest, rest), 'heavy'); assert.equal(a(no, no), 'fine'); assert.equal(a(no, no, no), 'flat'); assert.equal(a(late, late, late), 'steps'); assert.equal(a(r({ start: 4 }), r({ start: 5 }), r({ start: 4 })), 'grown'); assert.equal(advice([no, no, no], 'cost'), 'fine');
 });
 
-const D = 'Sam ignored me at lunch again and I am done with him.', start = () => { const svc = core(desk()), p = svc.newPair('A', 'B'); svc.act(p.coach, 'intent', { habit: 'view' }); return { ...p, act: (n, b) => svc.act(p.thinker, n, b), me: () => svc.view(p.thinker), boss: () => svc.view(p.coach), coach: (n, b) => svc.act(p.coach, n, b) }; };
+const D = 'Sam ignored me at lunch again and I am done with him.', start = () => { const svc = core(desk()), p = svc.newPair('A', 'B'); p.thinker = svc.act(p.thinker, 'claim', {}).key; svc.act(p.coach, 'intent', { habit: 'view' }); return { ...p, act: (n, b) => svc.act(p.thinker, n, b), me: () => svc.view(p.thinker), boss: () => svc.view(p.coach), coach: (n, b) => svc.act(p.coach, n, b) }; };
 const answer = (x, text, feel = 'clearer') => x.act('ask', { text, feel, n: x.me().open.n });
 function round(x, share = 'none') { x.act('draft', { text: D, kind: 'person', clear: 2 }); answer(x, 'Papaya he walked past me'); answer(x, 'Mango maybe he was tired'); answer(x, 'Walnut I will ask him on Friday'); assert.equal(x.me().open.end, 'done'); x.act('finish', { clear: 4, share, topic: 'Friends' }); }
 test('a full round, then the step comes back next time', () => {

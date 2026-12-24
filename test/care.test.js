@@ -18,7 +18,7 @@ test('clear signs stop, unclear ones ask, ordinary words pass', () => {
   for (const s of SOFT) assert.equal(concern(s), 'soft', s); for (const s of FINE) assert.equal(concern(s), null, s);
 });
 const COLDA = 'I would look at what is really going on before changing anything at all.', DRAFT = 'Kumquat is selfish. I am going to leave the group today.';
-const start = () => { const svc = core(openStore()), p = svc.newPair('A', 'B'); svc.act(p.coach, 'intent', { note: 'Only ever tells one side', habit: 'view' }); return { svc, ...p }; };
+const start = () => { const svc = core(openStore()), p = svc.newPair('A', 'B'); p.thinker = svc.act(p.thinker, 'claim', {}).key; svc.act(p.coach, 'intent', { note: 'Only ever tells one side', habit: 'view' }); return { svc, ...p }; };
 const round = (x) => { x.svc.act(x.thinker, 'draft', { text: DRAFT, kind: 'person', clear: 2 }); x.svc.act(x.thinker, 'stop', {}); x.svc.act(x.thinker, 'finish', { clear: 3 }); };
 test('a soft sign asks first, then lets them carry on; a clear one never does', () => {
   const x = start(); assert.deepEqual(x.svc.act(x.thinker, 'cold', { text: `${COLDA} I hate myself.` }), { pause: true, kind: 'soft' }); assert.equal(x.svc.view(x.coach).coldIn, 0);
@@ -36,7 +36,7 @@ test('three blind checks, each on two unread answers, and the order stays hidden
 });
 test('pairs from before repeat checks still work', () => {
   const store = openStore(), svc = core(store), pair = store.add('pair', null, { coach: 'A', thinker: 'B', firstCold: 'app', flip: true, intents: [{ note: 'n', habit: 'view', variant: 0 }], rounds: [], cold: [{ key: 'app', text: 'old one' }, { key: 'cafe', text: 'new one' }], pick: '0', open: null });
-  const c = store.add('key', pair.id, { role: 'coach' }, { token: 'c' }), t = store.add('key', pair.id, { role: 'thinker' }, { token: 't' }); const k = svc.view(c.token).stick; assert.deepEqual([k.check, k.pick, k.after, k.of], [1, '0', '0', 1]); assert.equal(svc.view(t.token).role, 'thinker');
+  const c = store.add('key', pair.id, { role: 'coach', dev: true }, { token: 'c' }), t = store.add('key', pair.id, { role: 'thinker', dev: true }, { token: 't' }); const k = svc.view(c.token).stick; assert.deepEqual([k.check, k.pick, k.after, k.of], [1, '0', '0', 1]); assert.equal(svc.view(t.token).role, 'thinker');
 });
 test('either person can delete the pair', () => { for (const side of ['coach', 'thinker']) { const x = start(); assert.equal(x.svc.act(x[side], 'delete', {}).gone, true); for (const s of ['coach', 'thinker']) assert.throws(() => x.svc.view(x[s]), { status: 401 }); } });
 test('Hindi covers every question, problem and feather', () => {

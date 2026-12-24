@@ -177,3 +177,4 @@ section.pairs{padding-bottom:0;margin-bottom:0}
 @media(max-width:760px){.opts.ways,.opts.kinds{grid-template-columns:1fr}.five{gap:7px}.phone{min-height:318px}}
 .linked h3::first-letter{text-transform:uppercase}
 .doors button{text-align:center}.picks{margin:14px 0 12px}.picks+textarea{min-height:76px}.three{max-width:640px;margin-inline:auto}.reach{display:block;margin:20px auto 0}.reach[aria-pressed=true]{background:var(--lilac);font-weight:600}
+.pin{display:block;width:180px;margin:8px auto 14px;text-align:center;font-size:24px;letter-spacing:.3em}.plainlist{text-align:left;max-width:68ch;padding-left:20px;display:grid;gap:10px;margin:14px 0}

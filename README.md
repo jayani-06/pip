@@ -13,7 +13,7 @@ npm test
 node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 ```
 
-- **Start:** two names make two private links. The coach chooses what to work on and which questions Pip may ask. The friend says how they are coming in: something on their mind, something they can't name, too much at once, no motivation, empty or numb, or okay. Only the first needs writing, and the coach isn't told which it was. Then they go through it with Pip and chooses what to share. Without the server, one person can try both sides with the same rules.
+- **Start:** two names make two private links. The coach chooses what to work on and which questions Pip may ask. The friend says how they are coming in: something on their mind, something they can't name, too much at once, no motivation, empty or numb, or okay. Only the first needs writing, and the coach isn't told which it was. Then they go through it with Pip and choose what to share. Without the server, one person can try both sides with the same rules.
 - **Examples:** six invented friends to practise on.
 - **Why it works:** the papers behind each choice, and what they do not show.
 
@@ -46,7 +46,7 @@ node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 - **Safety:** phrases (`lib/care.js`) stop a session when the sign is clear. The small model can only make Pip ask. On 35 new messages, both together caught 9 of 10 worrying ones and also asked on 3 of 25 ordinary ones. It asks at most once a round. It still misses some, so a "Not okay right now?" button and the helpline are on every writing screen. If someone has felt low for two weeks or more, or comes in low three times running, Pip suggests a doctor or counsellor and asks plainly about thoughts of not wanting to live. That screen follows published evidence that asking doesn't raise such thoughts, but no clinician has reviewed it. Clinicians should design the real thing.
 - Claude wrote the training examples (`train/examples/`) and the test sentences, so these numbers are a rough guide, not a study.
 - The model reads English only. Hindi and Tamil rely on phrases.
-- A private link is the login. Anyone who has it can open that side.
+- **Links:** each opens once and gives that device its own key, in a cookie the page can't read (`lib/door.js`). `test/door.test.js` tries the ways in: a reused link, a copied address, the coach opening the friend's link, a race, an expired device link, a guessed PIN. The database record is scrambled, and unlocking it takes a key from someone's device. It can't stop someone holding an unlocked phone, or someone who opens an invitation before the right person does. Pip's server still reads words while it handles them, so this isn't end-to-end encryption. No security specialist has reviewed it.
 - Hindi covers the thinker's side only, and a Hindi speaker hasn't checked it yet.
 - Nobody has tested Pip with real pairs yet.
 
