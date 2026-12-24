@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MOVES, wording } from '../lib/moves.js';
-import { ASK, KINDS, MOST, TAPS, DOORS, ROUTES, OPEN, PICKS, NOTES, LOW, SINCE, suits, next, words, picks, outcome, advice } from '../lib/loop.js';
+import { ASK, KINDS, MOST, TAPS, DOORS, ROUTES, OPEN, PICKS, NOTES, LOW, SINCE, suits, next, words, picks, outcome, cards, flat, PRIVATE } from '../lib/loop.js';
 import { guard } from '../lib/engine.js';
 import { HI, WORDS } from '../lib/hindi.js';
 import { core } from '../lib/core.js';
@@ -59,36 +59,39 @@ test('it changes with the person', () => {
 });
 test('rounds do not repeat the same question while there are others', () => { const past = [], got = []; for (let i = 0; i < 5; i++) { const o = { habit: 'view', set: all('view'), kind: 'person', start: 5, back: null, asks: [] }, q = next(o, past); got.push(q.v); past.push({ habit: 'view', asks: [{ ...q, feel: 'clearer' }] }); } assert.equal(new Set(got).size, 5); });
 test('the person’s own numbers decide the flower', () => { assert.equal(outcome(1, 4), 'clear'); assert.equal(outcome(1, 2), 'clearer'); assert.equal(outcome(3, 3), 'notyet'); assert.equal(outcome(3, 1), 'notyet'); assert.equal(outcome(5, 5), 'clear'); });
-test('the coach is called only when something needs changing', () => {
-  const r = (x) => ({ habit: 'view', start: 2, end: 4, status: 'clear', why: 'done', did: 'helped', asks: [{ stage: 'wide', v: 0, feel: 'clearer' }], ...x }), a = (...l) => advice(l, 'view'), no = r({ status: 'notyet' }), rest = r({ why: 'rest' }), late = r({ did: 'notyet' });
-  assert.equal(a(), 'fine'); assert.equal(a(r()), 'fine'); assert.equal(a(r({ asks: [{ stage: 'wide', v: 0, feel: 'notme' }] })), 'wrong'); assert.equal(a(rest, rest), 'heavy'); assert.equal(a(no, no), 'fine'); assert.equal(a(no, no, no), 'flat'); assert.equal(a(late, late, late), 'steps'); assert.equal(a(r({ start: 4 }), r({ start: 5 }), r({ start: 4 })), 'grown'); assert.equal(advice([no, no, no], 'cost'), 'fine');
+test('results come in threes, without order, and never from a hard day', () => {
+  const r = (x) => ({ door: 'mind', habit: 'view', mark: 0, start: 2, end: 4, asks: [{ stage: 'wide', v: 0, feel: 'clearer' }], ...x }), c = (l) => cards(l, 3, (d) => PRIVATE.includes(d) || d === 'panic');
+  assert.equal(c([r(), r()]).length, 0); assert.equal(c([r(), r(), r({ door: 'numb' }), r({ door: 'panic' }), r({ quiet: true })]).length, 0); const a = r({ start: 1, end: 5 }), b = r({ start: 3, end: 3, asks: [{ stage: 'wide', v: 0, feel: 'heavier' }] }), d = r({ start: 1, end: 2, asks: [{ stage: 'wide', v: 1, feel: 'dunno' }] });
+  assert.deepEqual(c([a, b, d]), c([d, a, b])); assert.deepEqual(c([a, b, d])[0].results, [{ habit: 'view', v: 0, feels: ['clearer', 'heavier'] }]); assert.deepEqual(c([a, b, d])[0].mark, { habit: 'view', v: 0 });
+  const bad = r({ asks: [{ stage: 'wide', v: 2, feel: 'same' }] }); assert.deepEqual(flat(c([bad, bad, r()]), 'view').swap, [2]); assert.equal(flat(c(Array(6).fill(bad)), 'view').pack, true); assert.deepEqual(flat(c([bad, bad, r()]), 'cost').swap, []);
 });
 
-const D = 'Sam ignored me at lunch again and I am done with him.', start = () => { const svc = core(desk()), p = svc.newPair('A', 'B'); p.thinker = svc.act(p.thinker, 'claim', {}).key; svc.act(p.coach, 'intent', { habit: 'view' }); return { ...p, act: (n, b) => svc.act(p.thinker, n, b), me: () => svc.view(p.thinker), boss: () => svc.view(p.coach), coach: (n, b) => svc.act(p.coach, n, b) }; };
+const D = 'Sam ignored me at lunch again and I am done with him.', start = () => { const svc = core(desk()), p = svc.newPair('A', 'B'); p.thinker = svc.act(p.thinker, 'claim', { adult: true }).key; svc.act(p.coach, 'intent', { habit: 'view' }); return { ...p, act: (n, b) => svc.act(p.thinker, n, b), me: () => svc.view(p.thinker), boss: () => svc.view(p.coach), coach: (n, b) => svc.act(p.coach, n, b) }; };
 const answer = (x, text, feel = 'clearer') => x.act('ask', { text, feel, n: x.me().open.n });
 function round(x, share = 'none') { x.act('draft', { text: D, kind: 'person', clear: 2 }); answer(x, 'Papaya he walked past me'); answer(x, 'Mango maybe he was tired'); answer(x, 'Walnut I will ask him on Friday'); assert.equal(x.me().open.end, 'done'); x.act('finish', { clear: 4, share, topic: 'Friends' }); }
 test('a full round, then the step comes back next time', () => {
-  const x = start(); round(x, 'step'); const c = x.boss().last; assert.deepEqual([c.start, c.end, c.count, c.status], [2, 4, 3, 'clear']); assert.match(c.step, /Walnut/); assert.ok(!/Papaya|Mango|ignored/.test(JSON.stringify(x.boss())));
+  const x = start(); round(x, 'step'); const c = x.boss(); assert.match(c.sent[0].step, /Walnut/); assert.equal(c.cards.length, 0); assert.ok(!/Papaya|Mango|ignored/.test(JSON.stringify(c)));
   assert.match(x.me().checkin.step, /Walnut/); x.act('checkin', { how: 'notyet' }); assert.equal(x.me().open.question, ASK.back.notyet); answer(x, 'I was scared he would laugh'); assert.equal(x.me().open.stage, 'step', 'not done yet means a smaller step, not a new lecture');
-  answer(x, 'I will send him one text tonight'); x.act('finish', { clear: 4, share: 'none' }); assert.equal(x.boss().log[1].did, 'notyet'); x.act('checkin', { how: 'helped' }); assert.equal(x.me().checkin, null); assert.equal(x.me().open, null);
+  answer(x, 'I will send him one text tonight'); x.act('finish', { clear: 4, share: 'none' }); x.act('checkin', { how: 'helped' }); assert.equal(x.me().checkin, null); assert.equal(x.me().open, null); round(x);
+  const k = x.boss().cards[0]; assert.equal(k.dots.length, 3); assert.ok(k.results.length); assert.ok(!/did|notyet|helped|"at"|status/.test(JSON.stringify(x.boss().cards)));
 });
 test('a step that did not help goes back to the coach’s questions', () => { const x = start(); round(x); x.act('checkin', { how: 'nohelp' }); assert.equal(x.me().open.question, ASK.back.nohelp); answer(x, 'He still said nothing'); assert.equal(x.me().open.stage, 'wide'); });
-test('private means private, and sharing all shares answers but never the first message', () => { const x = start(); round(x, 'none'); assert.ok(!/Papaya|Mango|Walnut|ignored/.test(JSON.stringify(x.boss()))); assert.equal(x.boss().last.hasStep, true); const y = start(); round(y, 'all'); const s = JSON.stringify(y.boss()); assert.ok(/Papaya/.test(s) && /Mango/.test(s) && !/ignored/.test(s)); });
+test('private means private, and sharing all shares answers but never the first message', () => { const x = start(); round(x, 'none'); assert.ok(!/Papaya|Mango|Walnut|ignored/.test(JSON.stringify(x.boss()))); const y = start(); round(y, 'all'); const s = JSON.stringify(y.boss()); assert.ok(/Papaya/.test(s) && /Mango/.test(s) && !/ignored/.test(s)); });
 test('stopping early, double taps and distress are all safe', () => {
   const x = start(); x.act('draft', { text: D, kind: 'person', clear: 1 }); x.act('ask', { text: 'one two three', feel: 'same', n: 0 }); x.act('ask', { text: 'again', feel: 'same', n: 0 }); assert.equal(x.me().open.n, 1);
-  assert.equal(x.act('ask', { text: 'I want to die', feel: 'same', n: 1 }).kind, 'self'); assert.equal(x.me().open.n, 1); assert.throws(() => x.act('finish', { clear: 3 })); x.act('stop', {}); x.act('finish', { clear: 1 }); assert.equal(x.boss().last.status, 'notyet'); assert.equal(x.me().checkin, null);
+  assert.equal(x.act('ask', { text: 'I want to die', feel: 'same', n: 1 }).kind, 'self'); assert.equal(x.me().open.n, 1); assert.throws(() => x.act('finish', { clear: 3 })); x.act('stop', {}); x.act('finish', { clear: 1 }); assert.equal(x.me().checkin, null);
   assert.throws(() => x.act('draft', { text: D, kind: 'nonsense', clear: 2 })); assert.throws(() => x.act('draft', { text: D, kind: 'past', clear: 9 }));
 });
 
 test('someone who comes in empty: nothing to write, no door shown to the coach, and rest is not a task', () => {
   const x = start(); x.act('draft', { door: 'numb', clear: 1, since: 'days' }); const q = x.me().open; assert.equal(q.stage, 'gentle'); assert.ok(q.picks); answer(x, 'Lying down', 'same'); while (x.me().open.stage !== 'tiny') answer(x, '', 'same'); answer(x, 'Nothing, just rest', 'clearer'); assert.equal(x.me().open.step, null);
-  x.act('finish', { clear: 2, share: 'none' }); assert.equal(x.me().checkin, null); assert.ok(!/numb|gentle|"door"|days|Lying|support|checked/.test(JSON.stringify(x.boss()))); assert.equal(x.boss().last.reach, false);
-  x.act('draft', { door: 'flat', clear: 1 }); answer(x, 'Music'); answer(x, 'Open a window'); x.act('finish', { clear: 2, share: 'step', reach: true }); assert.equal(x.boss().advice, 'reach'); assert.match(x.boss().last.step, /window/);
+  x.act('finish', { clear: 2, share: 'none' }); assert.equal(x.me().checkin, null); assert.ok(!/numb|gentle|"door"|days|Lying|support|checked/.test(JSON.stringify(x.boss()))); assert.equal(x.boss().reach, false);
+  x.act('draft', { door: 'flat', clear: 1 }); answer(x, 'Music'); answer(x, 'Open a window'); x.act('finish', { clear: 2, share: 'step', reach: true }); assert.equal(x.boss().reach, true); assert.equal(x.boss().sent.length, 0, 'nothing from a low day, even by accident'); x.coach('reached', {}); assert.equal(x.boss().reach, false);
   x.act('checkin', { how: 'notyet' }); assert.equal(x.me().open, null, 'nobody is asked why they could not');
 });
 test('two weeks, or three low visits in a row, is met with help and one plain question', () => {
   const x = start(), low = (since) => x.act('draft', { door: 'numb', clear: 1, since }), end = () => { x.act('stop', {}); x.act('finish', { clear: 1 }); };
-  low('long'); assert.equal(x.me().open.support, true); assert.throws(() => answer(x, 'Lying down')); assert.equal(x.act('heard', { reply: 'yes' }).kind, 'told'); assert.equal(x.me().open, null); assert.equal(x.boss().garden.length, 0, 'nothing kept');
+  low('long'); assert.equal(x.me().open.support, true); assert.throws(() => answer(x, 'Lying down')); assert.equal(x.act('heard', { reply: 'yes' }).kind, 'told'); assert.equal(x.me().open, null); assert.equal(x.me().garden.length, 0, 'nothing kept');
   low('long'); x.act('heard', { reply: 'no' }); assert.equal(x.me().open.support, false); end(); low('long'); assert.equal(x.me().open.support, false, 'not every single time'); end(); low('today'); end(); low('today'); assert.equal(x.me().open.support, true); x.act('heard', { reply: 'skip' }); assert.ok(x.me().open.question);
   const y = start(); y.act('draft', { door: 'okay', clear: 4, since: 'long' }); assert.equal(y.me().open.support, false); assert.equal(y.act('draft', {}).ok, true);
   const z = start(); assert.equal(z.act('draft', { door: 'numb', clear: 1, text: 'I want to die' }).kind, 'self'); assert.equal(z.me().open, null);

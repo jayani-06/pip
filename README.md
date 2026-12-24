@@ -13,14 +13,18 @@ npm test
 node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 ```
 
-- **Start:** two names make two private links. The coach chooses what to work on and which questions Pip may ask. The friend says how they are coming in: something on their mind, something they can't name, too much at once, no motivation, empty or numb, or okay. Only the first needs writing, and the coach isn't told which it was. Then they go through it with Pip and choose what to share. Without the server, one person can try both sides with the same rules.
-- **Examples:** six invented friends to practise on.
+- **Start:** two names make two private links. The coach picks what they have seen the friend do, approves about three questions, and guesses which one will help most. The friend says what they need: settle a feeling, think something through, or get started. Pip brings one thing at a time, and they tap how it landed.
+- **The coach's side:** results open after every three ordinary visits, together, with no dates and no words. Hard moments never show. The coach can swap a question, guess again, pack one small thing for a hard day, and practise on made-up friends.
+- **The friend's side:** what helped comes first next time. On a later visit Pip asks "Looking back, did it help?", because getting away from a problem can feel lighter too.
+- **Examples:** six practice rounds with 18 guesses, and six invented friends where you watch one question work.
 - **Why it works:** the papers behind each choice, and what they do not show.
 
 ## Where things are
 
 - `lib/moves.js` nine thinking habits (six for decisions, three for hard moments), their questions, and why each works
 - `lib/loop.js` the coaching: plain rules, no AI. Pip asks a question, the person taps clearer, the same, heavier, "I don't know" or "this isn't me", and that tap decides what comes next. It ends in one small step, and the next visit starts with how that step went
+- `lib/nest.js` hard moments and getting started: what Pip offers, what it remembers, and the second look
+- `lib/practice.js` the practice rounds. Their answers are our own idea of good coaching, not checked by anyone trained in counselling
 - `lib/desk.js` one pair kept in memory, for the cloud and for practising alone
 - `lib/engine.js` spots a habit in a draft, guards what Pip carries, strips contact details
 - `lib/care.js` notices when someone may need a person, not a question
@@ -42,10 +46,12 @@ node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 
 ## Known limits
 
-- **The loop:** `test/loop.test.js` walks 1,816,301 paths across the six ways in. Each one ends within five questions, never repeats a question, never asks one the coach unticked, reaches a small step unless the person stops, and stops after two "heavier" taps. With a problem in mind, the coach's question is always asked (except when only looking for a smaller step). For someone who can't name it or has too much on, it waits until something feels lighter, and is asked only if it makes sense without a named problem. Someone with no motivation, or who feels empty, is never asked one. Empty rounds have three questions at most and stop at the first "heavier". That shows the rules hold, not that they help anyone.
+- **The loop:** `test/loop.test.js` walks 1.8 million paths across the six ways in. Each one ends within five questions, never repeats a question, never asks one the coach unticked, reaches a small step unless the person stops, and stops after two "heavier" taps. With a problem in mind, the coach's question is always asked (except when only looking for a smaller step). For someone who can't name it or has too much on, it waits until something feels lighter, and is asked only if it makes sense without a named problem. Someone with no motivation, or who feels empty, is never asked one. Empty rounds have three questions at most and stop at the first "heavier". That shows the rules hold, not that they help anyone.
 - **Safety:** phrases (`lib/care.js`) stop a session when the sign is clear. The small model can only make Pip ask. On 35 new messages, both together caught 9 of 10 worrying ones and also asked on 3 of 25 ordinary ones. It asks at most once a round. It still misses some, so a "Not okay right now?" button and the helpline are on every writing screen. If someone has felt low for two weeks or more, or comes in low three times running, Pip suggests a doctor or counsellor and asks plainly about thoughts of not wanting to live. That screen follows published evidence that asking doesn't raise such thoughts, but no clinician has reviewed it. Clinicians should design the real thing.
 - Claude wrote the training examples (`train/examples/`) and the test sentences, so these numbers are a rough guide, not a study.
 - The model reads English only. Hindi and Tamil rely on phrases.
+- **Not tested on people:** the scores in `lib/nest.js`, the three visits per card and the path switching are sensible guesses. No real pair has used this version.
+- **18 and over:** each person is asked once. Pip can't check the answer.
 - **Links:** each opens once and gives that device its own key, in a cookie the page can't read (`lib/door.js`). `test/door.test.js` tries the ways in: a reused link, a copied address, the coach opening the friend's link, a race, an expired device link, a guessed PIN. The database record is scrambled, and unlocking it takes a key from someone's device. It can't stop someone holding an unlocked phone, or someone who opens an invitation before the right person does. Pip's server still reads words while it handles them, so this isn't end-to-end encryption. No security specialist has reviewed it.
 - Hindi covers the thinker's side only, and a Hindi speaker hasn't checked it yet.
 - Nobody has tested Pip with real pairs yet.

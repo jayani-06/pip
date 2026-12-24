@@ -26,6 +26,7 @@ async function answer(req, d) {
   const b = await read(req);
   if (name !== 'new' && name !== 'read') return svc.act(token, name, b);
   const who = createHash('sha256').update(String(req.headers['x-forwarded-for'] || '').split(',')[0]).digest('hex').slice(0, 16);
+  if (name === 'new' && b.adult !== true) throw new Oops('Pip is for people aged 18 and over, for now.', 403);
   if (name === 'new') return { key: (await svc.newPair(b.name, b.thinkerName, who)).coach, role: 'coach' };
   // "Play both sides": reads the words, answers, and keeps nothing.
   if (svc) await svc.slow('read', who, 60); return (await readMind([].concat(b.texts || []).slice(0, 4))) || {};

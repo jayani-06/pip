@@ -18,10 +18,10 @@ test('clear signs stop, unclear ones ask, ordinary words pass', () => {
   for (const s of SOFT) assert.equal(concern(s), 'soft', s); for (const s of FINE) assert.equal(concern(s), null, s);
 });
 const COLDA = 'I would look at what is really going on before changing anything at all.', DRAFT = 'Kumquat is selfish. I am going to leave the group today.';
-const start = () => { const svc = core(openStore()), p = svc.newPair('A', 'B'); p.thinker = svc.act(p.thinker, 'claim', {}).key; svc.act(p.coach, 'intent', { note: 'Only ever tells one side', habit: 'view' }); return { svc, ...p }; };
+const start = () => { const svc = core(openStore()), p = svc.newPair('A', 'B'); p.thinker = svc.act(p.thinker, 'claim', { adult: true }).key; svc.act(p.coach, 'intent', { note: 'Only ever tells one side', habit: 'view' }); return { svc, ...p }; };
 const round = (x) => { x.svc.act(x.thinker, 'draft', { text: DRAFT, kind: 'person', clear: 2 }); x.svc.act(x.thinker, 'stop', {}); x.svc.act(x.thinker, 'finish', { clear: 3 }); };
 test('a soft sign asks first, then lets them carry on; a clear one never does', () => {
-  const x = start(); assert.deepEqual(x.svc.act(x.thinker, 'cold', { text: `${COLDA} I hate myself.` }), { pause: true, kind: 'soft' }); assert.equal(x.svc.view(x.coach).coldIn, 0);
+  const x = start(); assert.deepEqual(x.svc.act(x.thinker, 'cold', { text: `${COLDA} I hate myself.` }), { pause: true, kind: 'soft' }); assert.equal(x.svc.view(x.thinker).coldIn, 0);
   assert.equal(x.svc.act(x.thinker, 'cold', { text: `${COLDA} I want to die.`, okay: true }).kind, 'self'); assert.equal(x.svc.act(x.thinker, 'cold', { text: `${COLDA} I hate myself.`, okay: true }).ok, true);
   assert.equal(x.svc.act(x.coach, 'intent', { note: 'She keeps saying she wants to die', habit: 'view' }).kind, 'other');
 });
