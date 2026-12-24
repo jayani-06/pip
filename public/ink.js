@@ -6,10 +6,11 @@ const land = (i) => { pics[i] ??= Object.assign(new Image(), { src: `art/land-${
 /** Paints a landscape on a canvas. water: share of the height below the shore. clear: 0 is a storm. dawn: 1 is the next landscape. */
 export function wash(cv, now = {}) {
   const x = cv.getContext('2d'), S = { land: 0, clear: 1, water: .5, dawn: 0, ground: 0, focus: .5, ...now }, to = {}, drops = [], r = seeded(11), many = (n) => Array.from({ length: n }, () => [r(), r(), .5 + r()]), blots = many(16), rain = many(60), waves = many(16);
-  let raf = 0, last = 0, t = 0, front = still ? 9 : -.2, dead = false;
+  land(S.land); let raf = 0, last = 0, t = 0, front = still ? 9 : -.2, dead = false;
   const soft = (X, Y, R, c, a) => { const g = x.createRadialGradient(X, Y, 0, X, Y, R); g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(.6, `rgba(${c},${a * .85})`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.fillRect(X - R, Y - R, R * 2, R * 2); };
   const draw = (ms) => {
-    if (dead) return; raf = requestAnimationFrame(draw); if (document.hidden) return; const dt = Math.min(.06, (ms - last) / 1000 || .016); last = ms; t += still ? 0 : dt; S.frame?.(dt);
+    if (dead) return; raf = requestAnimationFrame(draw); const calm = front >= 1.4 && S.clear >= 1 && !drops.length && !Object.keys(to).length && !(S.frame && t < 6); if (document.hidden || (calm && ms - last < 60)) return; // still water needs few frames
+    const dt = Math.min(.25, (ms - last) / 1000 || .016); last = ms; t += still ? 0 : dt; S.frame?.(dt);
     for (const k of Object.keys(to)) { const d = to[k].v - S[k]; S[k] += d * Math.min(1, dt * to[k].s); if (Math.abs(d) < .001) { S[k] = to[k].v; delete to[k]; } }
     const w = Math.round(cv.clientWidth), h = Math.round(cv.clientHeight); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     x.fillStyle = `rgb(${PAPER})`; x.fillRect(0, 0, w, h); const shore = (1 - S.water) * h, H = Math.max(shore / SEA, w / 1.6, S.ground ? 0 : (h - shore) / (1 - SEA)), W = H * 1.6, X0 = (w - W) * S.focus, a = land(S.land), b = S.dawn > 0 && land((S.land + 1) % LANDS);
