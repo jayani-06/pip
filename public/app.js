@@ -4,6 +4,9 @@ import { WORDS } from './lib/hindi.js';
 import { STORIES } from './lib/stories.js';
 import { PAPERS, REMOVED } from './lib/papers.js';
 import { choices } from './lib/core.js';
+import { wash, sheet, grow as plant } from './ink.js';
+import { knotAt, line } from './thread.js';
+import { handscroll } from './scroll.js';
 import { startFx, stopFx, burst, ripple, ping, toggleSound } from './fx.js';
 
 const $ = (q) => document.querySelector(q), app = $('#app');
@@ -30,11 +33,20 @@ const lotuses = (list) => `<div class="lotus">${list.map((x, i) => `<figure clas
 const foot = '<footer><div class="wrap"><span class="small">Pip, by Jayani. Not therapy, and not for emergencies. Need to talk? <a href="tel:14416">Tele MANAS 14416</a>, free, day or night.</span><span class="seal" aria-hidden="true">J</span></div></footer>';
 
 // ---------- the living stage ----------
-const hills = (sky) => (sky === 'mist' ? 'day' : sky);
 const who = (n, cls, label) => `<button class="who ${cls} blinks" data-hop aria-label="${label}"><span class="spr">${pic(n)}${pic(`${n}-blink`)}</span></button>`;
-function stage(kind, sky, inside = '', cls = '') {
-  const lay = (n, c, d, extra = '') => `<img src="art/${n}.webp" alt="" class="lay ${c}" style="--d:${d}${extra}">`;
-  return `<div class="stage ${sky} ${cls}" id="stage"><div class="skyday"></div>${inside}<div class="air"><div class="sun lay" style="--d:-5"></div>${lay('cloud', 'cl', 0, ';top:7%')}${lay('cloud', 'cl b', 0)}${lay(`far-${hills(sky)}`, 'hill', -9)}${sky === 'day' ? '' : lay('far-day', 'hill day', -9)}${lay(`near-${hills(sky)}`, 'hill', -16)}${sky === 'day' ? '' : lay('near-day', 'hill day', -16)}<div class="water"></div><div class="water day"></div>${lay('waves', 'wv', -20)}${lay('willow', 'tree', 9)}${lay('bank', 'bank', 9)}${lay('fronds', 'leaf', 13)}${lay('pond', 'pond', 13)}${who('crane', 'crane', 'The coach, a crane')}${who(kind, 'them', 'The thinker')}<button class="who pip p-away" data-hop aria-label="Pip, a small sparrow"><span class="spr">${pic('pip-fly')}${pic('pip-fly2')}</span></button><canvas id="fx" aria-hidden="true"></canvas><div id="bub"></div></div><div id="slot"></div></div>`;
+function stage(kind) {
+  return `<div class="stage painted" id="stage"><canvas class="wash" aria-hidden="true"></canvas><div class="air"><div class="plants" aria-hidden="true"></div>${who('crane', 'crane', 'The coach, a crane')}${who(kind, 'them', 'The thinker')}<button class="who pip p-away" data-hop aria-label="Pip, a small sparrow"><span class="spr">${pic('pip-fly')}${pic('pip-fly2')}</span></button><canvas id="fx" aria-hidden="true"></canvas><div id="bub"></div></div><div id="slot"></div></div>`;
+}
+let paint = null, plants = null;
+const stopPaint = () => { paint?.stop(); paint = null; plants = null; };
+/** Sets a scene in one of the eight landscapes. A storm is how a stuck mind looks from outside. */
+function setStage(kind, land, storm = false) {
+  stopPaint(); app.innerHTML = stage(kind); const st = $('#stage'), air = $('.air'), cv = $('#stage .wash'), wide = () => st.clientWidth / Math.max(1, st.clientHeight);
+  const S = { cam: land * wide(), land: wide(), clear: storm ? 0 : 1, ground: 1, front: land * wide() - .2, water: .5 }; paint = wash(cv, S); if (!paint) st.classList.add('flat');
+  const grow = () => { const w = air.clientWidth, h = air.clientHeight; plants = sheet(w, h, plant(land, w, h, true), 2.2); $('.plants').replaceChildren(plants.cv); for (let i = 0; still && i < 3; i++) plants.step(1); }; grow();
+  const mine = paint; let W = st.clientWidth; const tickPaint = (dt) => { if (paint !== mine) return; const h = st.clientHeight, p = paint?.S; if (st.clientWidth !== W) { W = st.clientWidth; grow(); } if (p) { const k = wide(); p.cam *= k / p.land; p.land = k; p.water += (1 - air.clientHeight * .74 / h - p.water) * Math.min(1, dt * 6); p.front = still ? 99 : Math.min(p.front + dt * 1.5 * k, 99); } plants?.step(dt); };
+  if (paint) paint.S.frame = tickPaint; else { const go = () => { if (paint !== mine || !st.isConnected) return; if (!plants.step(.03)) requestAnimationFrame(go); }; requestAnimationFrame(go); }
+  startFx($('#fx'), [1, 3].includes(land) ? 'night' : 'day');
 }
 function pose(by, pip) { const g = (c) => $(`#stage ${c}`); g('.crane').classList.toggle('quiet', by === 'them'); g('.them').classList.toggle('quiet', by === 'coach'); const p = g('.pip'); p.classList.remove('p-away', 'p-coach', 'p-mid', 'p-them'); p.classList.add(pip); }
 function hop(sel, kind = 'hop') { const e = $(`#stage ${sel}`); if (!e) return; e.classList.remove('hop', 'no'); void e.offsetWidth; e.classList.add(kind); setTimeout(() => e.classList.remove(kind), 650); }
@@ -50,25 +62,19 @@ function say(cls, text, label = '') {
 }
 
 // ---------- home ----------
+let scroll = null;
 function home() {
-  const done = mem.get(), next = STORIES.find((s) => !done.includes(s.id)) || STORIES[0];
-  return `${stage(next.kind, next.sky === 'night' ? 'dusk' : next.sky, `<div class="say1"><h1><span>Help a friend think.</span> <span>Don’t tell them what to think.</span></h1><p>You’re the coach. You can’t talk to ${esc(next.name)}. You can only send Pip, a small bird who carries one question.</p><div class="row"><a class="btn main glow" href="#${next.id}">Help ${esc(next.name)}</a></div></div>`, 'home').replace('<div id="bub"></div>', `<div id="bub"><div class="bubble b-them mini">${esc(next.line)}</div></div>`)}
-<section class="wrap" id="tales"><h2>Who needs a question today?</h2><p class="mute">${done.length ? `${done.length} of 6 knots untangled.` : 'Six friends, six knots. Each takes about a minute.'}</p><div class="tales">${STORIES.map((s) => { const ok = done.includes(s.id); return `<a class="tale ${ok ? 'day' : s.sky}" href="#${s.id}"><div class="pic">${pic(`far-${ok ? 'day' : hills(s.sky)}`, 'hill')}<span class="thought">${ok ? 'I worked it out.' : esc(s.line)}</span>${pic(s.kind, 'them')}${ok ? pic('bloom', 'done', 'Untangled') : ''}</div><div class="cap"><h3>${esc(s.name)}</h3><p class="mute small">${esc(s.tag)}</p></div></a>`; }).join('')}</div></section>
-<section class="wrap friend"><div>${pic('pip-perch')}</div><div class="stack"><h2>Then try it with a real friend</h2><p>You each get a private link. They write what’s on their mind, Pip brings them your question, and you see only what they choose to share.</p><a class="btn" href="#own">Coach a friend</a></div></section>${foot}`;
+  const done = mem.get(), next = STORIES.find((s) => !done.includes(s.id)) || STORIES[0], back = box.get('pip:at', 'sessionStorage');
+  scroll = handscroll(app, { at: back ?? 0, moved: (v) => box.set('pip:at', v, 'sessionStorage'), friends: STORIES.map((s) => ({ ...s, line: esc(s.line), done: done.includes(s.id) })),
+    title: `<h1><span>Help a friend think.</span> <span>Don’t tell them what to think.</span></h1><p>Six friends, each tied up in a knot. You can’t talk to them. You can only send Pip, a small bird who carries one question.</p><div class="row"><a class="ribbon" href="#${next.id}">Help ${esc(next.name)}</a><button class="text" data-a="unroll">Unroll the painting</button></div>`,
+    end: `<p class="line">Then try it with someone real.</p><p>You each get a private link. They write what’s on their mind. Pip brings them your question. You see only what they choose to share.</p><div class="row"><a class="ribbon" href="#own">Coach a friend</a></div><p class="small colophon">Pip, painted in code by Jayani <span class="seal" aria-hidden="true">J</span><br>Not therapy, and not for emergencies. Need to talk? <a href="tel:14416">Tele MANAS 14416</a>, free, day or night.</p>` });
 }
 
 // ---------- stories: you are the coach, and you can only send Pip ----------
 let G = null, skip = null;
 const wait = (ms) => new Promise((ok) => { const id = setTimeout(ok, still ? Math.min(ms, 900) : ms); skip = () => { clearTimeout(id); ok(); }; });
-// The thread above their head: a ball of loops when they're stuck, a lotus drawn in one line when it comes clear.
-const N = 360, mix = (a, b, u) => a + (b - a) * u;
-const PETALS = [[14, 52, 20, 80, 18, 34], [31, 25, 26, 62, 42, 34], [60, 9, 42, 48, 78, 48], [89, 25, 78, 34, 94, 62], [106, 52, 102, 34, 100, 80]]; // tip, then the bend on the way up and on the way down
-const lotusAt = (u) => { const q = Math.min(4.9999, u * 5), [tx, ty, ax, ay, bx, by] = PETALS[Math.floor(q)], v = (q % 1) * 2, up = v < 1, w = up ? v : v - 1, [x0, y0, cx, cy, x1, y1] = up ? [60, 84, ax, ay, tx, ty] : [tx, ty, bx, by, 60, 84]; return [mix(mix(x0, cx, w), mix(cx, x1, w), w), mix(mix(y0, cy, w), mix(cy, y1, w), w)]; };
-const ballAt = (u) => { const a = u * Math.PI * 2 * 9, tilt = u * Math.PI * 3.1, R1 = 33 + 5 * Math.sin(u * 19), R2 = 13 + 9 * Math.sin(u * 11 + 1), x = Math.cos(a) * R1, y = Math.sin(a) * R2; return [60 + x * Math.cos(tilt) - y * Math.sin(tilt), 48 + (x * Math.sin(tilt) + y * Math.cos(tilt)) * .92]; };
-const knotAt = (k) => Array.from({ length: N }, (_, i) => { const u = i / (N - 1), a = ballAt(u), b = lotusAt(u); return [mix(b[0], a[0], k), mix(b[1], a[1], k)]; });
 const KNOT = '<svg class="knot" viewBox="0 0 120 96" aria-hidden="true"><path class="ink"/><path/></svg>';
 const tie = () => { $('.them .spr').insertAdjacentHTML('beforeend', KNOT); document.querySelectorAll('.knot path').forEach((e) => e.setAttribute('d', line(knotAt(1)))); };
-const line = (pts) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('');
 function knot(to, ms = 1700) {
   const from = G.k, g = G, t0 = performance.now(); G.k = to;
   const draw = (k) => document.querySelectorAll('.knot path').forEach((e) => e.setAttribute('d', line(knotAt(k))));
@@ -83,8 +89,8 @@ function slip(text, a, b, cls = '') {
   return run.finished.catch(() => {}).then(() => e.remove());
 }
 function startTale(s) {
-  R = null; G = { s, k: 1, phase: 'send', tried: [], pick: null, flip: s.id.length % 2 === 0 };
-  app.innerHTML = stage(s.kind, s.sky); startFx($('#fx'), s.sky);
+  const land = STORIES.indexOf(s) + 1; R = null; G = { s, land, k: 1, phase: 'send', tried: [], pick: null, flip: s.id.length % 2 === 0 };
+  setStage(s.kind, land, true);
   tie();
   G.cards = [['advice', s.advice], ['miss', wording(s.miss.habit)], ['right', wording(s.habit)]]; const n = s.id.length % 3; G.cards = [...G.cards.slice(n), ...G.cards.slice(0, n)];
   tell(); G.h = $('.panel').offsetHeight; $('#slot').style.setProperty('--ph', `${G.h}px`); say('them', s.draft, `${s.name} is stuck`); requestAnimationFrame(() => pose('', 'p-mid'));
@@ -96,7 +102,7 @@ function tell() {
     send: () => `<h2>${tried.at(-1) === 'miss' ? 'That one didn’t help. Try another' : tried.at(-1) === 'advice' ? 'Pip can’t carry advice. Try another' : `What should Pip carry to ${esc(s.name)}?`}</h2><p class="mute">${tried.at(-1) === 'advice' ? `Advice gives ${them} your answer. ${they === 'she' ? 'She' : 'He'} needs ${they === 'she' ? 'her' : 'his'} own.` : tried.at(-1) === 'miss' ? 'A good question, but not for this knot.' : first ? `You’re the coach. You can’t talk to ${them}. Tap one to give it to Pip.` : `Tap one to give it to Pip.`}</p><div class="opts cards">${G.cards.map(([k, t]) => `<button data-a="carry" data-v="${k}" ${tried.includes(k) ? 'disabled class="gone"' : ''}>${esc(t)}</button>`).join('')}</div>`,
     fly: () => `<h2>${esc(G.now)}</h2><p><button class="text" data-a="hurry">Skip ahead</button></p>`,
     after: () => `<div class="fin">${pic('bloom')}<div><h2>${esc(s.name)} worked it out</h2><p>You never told ${them} what to do. You sent one question.</p></div></div><div class="go"><a class="text btn" href="#home">All friends</a><button class="main glow" data-a="week">See ${them} a week later</button></div>`,
-    week: () => { const L = G.flip ? [s.after, s.before] : [s.before, s.after], late = G.flip ? 0 : 1, done = G.pick !== null, next = STORIES.find((x) => !mem.get().includes(x.id)); return `<h2>${done ? (G.pick === late ? 'Yes. The question stuck' : 'That was the old thinking') : `Which one is ${esc(s.name)} now?`}</h2>${done ? `<p>${G.pick === late ? `Nobody asked ${them} this time. ${they === 'she' ? 'She' : 'He'} asked ${they === 'she' ? 'herself' : 'himself'}.` : `The other answer is the new ${esc(s.name)}. In real coaching, a miss like this means the habit needs more time.`}</p>` : '<p class="mute">You weren’t there. One answer is from before your question, one from after.</p>'}<div class="ab">${L.map((t, i) => `<button data-a="later" data-v="${i}" ${done ? 'disabled' : ''} class="${done && i === late ? 'win' : ''}">${done ? `<b>${i === late ? 'After' : 'Before'}</b>` : ''}${esc(t)}</button>`).join('')}</div>${done ? `<div class="go"><a class="text btn" href="#own">Coach a real friend</a><a class="btn main glow" href="#${next ? next.id : 'home'}">${next ? `Help ${esc(next.name)}` : 'All six are done'}</a></div>` : ''}`; },
+    week: () => { const L = G.flip ? [s.after, s.before] : [s.before, s.after], late = G.flip ? 0 : 1, done = G.pick !== null, next = STORIES.find((x) => !mem.get().includes(x.id)); return `<h2>${done ? (G.pick === late ? 'Yes. The question stuck' : 'That was the old thinking') : `Which one is ${esc(s.name)} now?`}</h2>${done ? `<p>${G.pick === late ? `Nobody asked ${them} this time. ${they === 'she' ? 'She' : 'He'} asked ${they === 'she' ? 'herself' : 'himself'}.` : `The other answer is the new ${esc(s.name)}. In real coaching, a miss like this means the habit needs more time.`}</p>` : '<p class="mute">You weren’t there. One answer is from before your question, one from after.</p>'}<div class="ab">${L.map((t, i) => `<button data-a="later" data-v="${i}" ${done ? 'disabled' : ''} class="${done && i === late ? 'win' : ''}">${done ? `<b>${i === late ? 'After' : 'Before'}</b>` : ''}${esc(t)}</button>`).join('')}</div>${done ? `<div class="go"><a class="text btn" href="#own">Coach a real friend</a><a class="btn main" href="#${next ? next.id : 'home'}">${next ? `Help ${esc(next.name)}` : 'All six are done'}</a></div>` : ''}`; },
   }[phase]();
   const old = $('.panel')?.dataset.step, key = phase + tried.length; swap($('#slot'), `<div class="panel tale-panel" data-step="${key}" ${old === key ? 'style="animation:none"' : ''}>${html}</div>`);
 }
@@ -110,7 +116,7 @@ async function carry(kind, from) {
   pose('coach', 'p-them'); await wait(1300); if (gone()) return; say('pipb', text, `Pip asks ${s.name}`); G.now = `${s.name} is thinking…`; tell(); await wait(Math.max(2600, text.length * 48)); if (gone()) return;
   $('.them').classList.add('ponder'); say('them', '…', s.name); await wait(1300); if (gone()) return; $('.them').classList.remove('ponder');
   if (kind === 'miss') { say('them', s.miss.reply, s.name); hop('.them', 'no'); ping(1); knot(1.18, 500); await wait(600); if (gone()) return; knot(1, 700); pose('', 'p-mid'); G.tried.push(kind); G.phase = 'send'; tell(); return; }
-  say('them', s.answer, `${s.name} looks again`); $('.them').classList.add('glad'); $('#stage').classList.add('lit'); knot(0); hop('.them'); burst(50); [2, 4, 6].forEach((n, i) => setTimeout(() => ping(n), i * 200)); mem.add(s.id); await wait(1500); if (gone()) return;
+  say('them', s.answer, `${s.name} looks again`); $('.them').classList.add('glad'); $('#stage').classList.add('lit'); knot(0); hop('.them'); burst(50); paint?.ease('clear', 1, 1.1); if (paint) { const b = $('.knot').getBoundingClientRect(); paint.drop(b.left + b.width / 2, b.top + b.height / 2, 1.3); if (s.sky === 'night') paint.ease('cam', paint.S.cam + paint.S.land * .92, .55); } [2, 4, 6].forEach((n, i) => setTimeout(() => ping(n), i * 200)); mem.add(s.id); await wait(1500); if (gone()) return;
   pose('', 'p-coach'); G.phase = 'after'; tell();
 }
 
@@ -160,7 +166,7 @@ function careCard(kind) {
 }
 let shown = null;
 function play(fresh) {
-  if (fresh || !$('#stage')) { app.innerHTML = stage(R.kind, R.sky); startFx($('#fx'), R.sky); shown = null; }
+  if (fresh || !$('#stage')) { setStage(R.kind, 6); shown = null; }
   const slot = $('#slot');
   const care = R.pause || (R.help ? 'help' : R.soft ? 'soft' : '');
   $('#stage').classList.toggle('pause', Boolean(care));
@@ -217,7 +223,7 @@ function liveCard() {
   return ['them', 'p-them', `<h2>${T(q.own ? 'Your first thought already did it. Now a plan' : 'Turn it into a plan')}</h2><div class="plan"><label for="liff">${T('If')}</label><input type="text" id="liff" data-l="iff" maxlength="200" value="${esc(L.iff)}" autocomplete="off"><label for="lthen">${T('then')}</label><input type="text" id="lthen" data-l="then" maxlength="200" value="${esc(L.then)}" autocomplete="off"></div>${q.own ? share : ''}${helpLine()}<div class="go">${back}${next(q.own ? 'lfinish' : 'lstep', '', q.own ? 'Finish' : 'Next')}</div>`];
 }
 function live() {
-  if (!$('#stage')) { app.innerHTML = stage('rabbit', 'dusk'); startFx($('#fx'), 'dusk'); }
+  if (!$('#stage')) { setStage('rabbit', 6); }
   const care = L.pause || (L.help ? 'help' : L.soft ? 'soft' : ''); $('#stage').classList.toggle('pause', Boolean(care));
   if (care) { if (L.pause) stopFx(); swap($('#slot'), `<div class="panel" lang="${hindi() ? 'hi' : 'en'}">${careCard(care)}</div>`); return; }
   const [by, pip, html] = liveCard(), th = me.role === 'thinker', other = lang === 'hi' ? ['en', 'English'] : ['hi', 'हिन्दी'];
@@ -237,7 +243,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) docu
 // Half-written words survive a refresh in this tab, but not a pause.
 function saveDraft() {
   if (me) { const { note, habit, variant, text, answer, iff, then, guess, feel, share, planned, fin, edit } = L; box.set(`pip:draft:${token}`, L.pause ? null : { note, habit, variant, text, answer, iff, then, guess, feel, share, planned, fin, edit }, 'sessionStorage'); }
-  else if (R?.own && $('#stage') && !$('.home')) box.set('pip:own', R.pause ? null : R, 'sessionStorage');
+  else if (R?.own && $('#stage')) box.set('pip:own', R.pause ? null : R, 'sessionStorage');
 }
 
 // The old way first: it needs no permission, so it works in browsers that block the clipboard.
@@ -260,6 +266,7 @@ function solo() { const s = halfway(); begin(blank); if (s) Object.assign(R, s, 
 
 // ---------- what buttons do ----------
 const acts = {
+  unroll() { scroll?.go(1); },
   carry: (e) => { carry(e.dataset.v, e); }, hurry() { $('.bubble')?.click(); skip?.(); },
   week() { G.phase = 'week'; pose('', 'p-away'); say('none', G.s.problem, 'A week later'); tell(); window.scrollTo({ top: 0 }); },
   later(e) { G.pick = Number(e.dataset.v); const ok = G.pick === (G.flip ? 0 : 1); tell(); if (ok) { burst(46); [2, 4, 6].forEach((n, i) => setTimeout(() => ping(n), i * 170)); hop('.them'); hop('.crane'); } else { hop('.crane', 'no'); ping(1); } },
@@ -302,22 +309,21 @@ async function run(e) { if (busy) return; busy = true; try { await acts[e.datase
 app.addEventListener('click', (e) => {
   const h = e.target.closest('[data-hop]'); if (h) { hop(`.${['crane', 'them', 'pip'].find((c) => h.classList.contains(c))}`); ping(h.classList.contains('crane') ? 1 : h.classList.contains('pip') ? 6 : 3); return; }
   const b = e.target.closest('button[data-a]'); if (b) { run(b); return; }
-  const air = e.target.closest('.air'); if (air && !e.target.closest('.bubble')) { const q = air.getBoundingClientRect(); ripple(e.clientX - q.left, e.clientY - q.top); ping(2); }
+  const air = e.target.closest('.air'); if (air && !e.target.closest('.bubble')) { paint?.drop(e.clientX, e.clientY, .8); ping(2); }
 });
 app.addEventListener('change', (e) => { if (e.target.matches('input[data-a]')) run(e.target); });
 app.addEventListener('submit', (e) => { e.preventDefault(); run(e.target); });
 app.addEventListener('input', (e) => { const { k, l } = e.target.dataset; if (l) L[l] = e.target.value; if (k) R[k] = e.target.value; saveDraft(); });
 addEventListener('keydown', (e) => { if (!R || !$('.panel') || me || e.target.matches('input,textarea')) return; if (e.key === 'ArrowRight') $('[data-a=next]')?.click(); if (e.key === 'ArrowLeft') $('[data-a=back]')?.click(); });
-if (!still) addEventListener('pointermove', (e) => { const s = $('#stage'); if (s && e.pointerType === 'mouse') s.style.setProperty('--px', ((e.clientX / innerWidth) - .5).toFixed(3)); }, { passive: true });
 $('#snd').onclick = (e) => { const on = toggleSound(); e.target.textContent = on ? 'Sound on' : 'Sound off'; e.target.setAttribute('aria-pressed', on); };
 
 // ---------- pages ----------
 async function route() {
-  const h = location.hash.slice(1) || 'home', s = STORIES.find((x) => x.id === h); me = null; clearInterval(typing); stopFx();
+  const h = location.hash.slice(1) || 'home', s = STORIES.find((x) => x.id === h); me = null; clearInterval(typing); stopFx(); stopPaint(); scroll?.stop(); scroll = null;
   const tab = h === 'why' ? 'why' : h === 'own' || h.startsWith('k-') ? 'own' : 'home';
   document.querySelectorAll('nav a').forEach((a) => (a.hash === `#${tab}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   window.scrollTo(0, 0);
-  const goHome = () => { app.innerHTML = home(); tie(); $('#stage .pip').classList.remove('p-away'); startFx($('#fx'), 'day'); };
+  const goHome = () => home();
   G = null; if (s) startTale(s); else if (h === 'why') app.innerHTML = why();
   else if (h === 'own') { const alone = website || (mode === 'live' && !(await api('ready').catch(() => ({}))).ready); if (location.hash !== '#own') return; if (alone) solo(); else { app.innerHTML = ownIntro(); freshNews(); } }
   else if (h.startsWith('k-') && !website) { token = h.slice(2); okay = false; L = box.get(`pip:draft:${token}`, 'sessionStorage') || {}; try { me = await api('me'); keep(); app.innerHTML = ''; live(); } catch (e) { goHome(); toast(e.message); } } else goHome();
@@ -325,5 +331,5 @@ async function route() {
 addEventListener('hashchange', route);
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ R, h: location.hash }));
-const start = async (d) => { await route(); if (d?.R?.own && d.h === location.hash && $('#stage') && !$('.home')) { R = d.R; play(true); } };
+const start = async (d) => { await route(); if (d?.R?.own && d.h === location.hash && $('#stage')) { R = d.R; play(true); } };
 hot?.ready ? hot.ready(start) : start(hot?.data);

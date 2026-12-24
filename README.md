@@ -27,7 +27,9 @@ node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 - `lib/hindi.js` the thinker's side in Hindi
 - `lib/core.js` two people on two devices. The `view` function is the wall between them
 - `lib/stories.js`, `lib/papers.js` the six friends and the research
-- `art/` every picture, drawn in code. `python3 art/render.py` repaints them (needs Playwright)
+- `public/ink.js` the painting: a WebGL shader for the washes, mist, rain and bleeding ink, and a brush that paints the plants stroke by stroke
+- `public/scroll.js` the handscroll on the home page, and `public/thread.js` the red thread and its knots
+- `art/` the animals, Pip and the lotuses, drawn in code. `python3 art/render.py` repaints them (needs Playwright). It also makes older backgrounds that the site no longer uses
 - `public/fx.js` petals, fireflies, ripples and sound
 - `test/` runs every story through the real rules, and checks what must not cross between two people
 

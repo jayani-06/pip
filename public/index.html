@@ -11,6 +11,7 @@
 </head>
 <body>
 <header id="bar"><a class="brand" href="#home"><img src="art/pip-perch.webp" alt="">Pip</a><nav aria-label="Main"><a href="#home">Play</a><a href="#own">With a friend</a><a href="#why">Why it works</a><button id="snd" aria-pressed="false">Sound off</button></nav></header>
+<svg class="vh" aria-hidden="true"><filter id="rough" x="-10%" y="-20%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".022 .05" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="15"/></filter></svg>
 <main id="app"><p class="loading">Pip is on the way</p></main>
 <div id="toast" role="status"></div>
 <div id="live" class="vh" aria-live="polite"></div>
