@@ -11,10 +11,10 @@ test('private words stay on their own side', async () => {
   const p = await pair(); let b = JSON.stringify(await call('me', p.thinker)); assert.ok(!b.includes('Zebra')); assert.ok(!b.includes('See their side'), 'the habit is not named early');
   await call('cold', p.thinker, { text: COLD }); await call('draft', p.thinker, { text: 'Kumquat is selfish and I am going to leave the group today.' });
   assert.ok(!JSON.stringify(await call('me', p.coach)).includes('Kumquat'));
-  await call('finish', p.thinker, { answer: 'Papaya maybe she was busy with her own exams', share: true });
+  await call('answer', p.thinker, { text: 'Papaya maybe she was busy with her own exams' }); await call('finish', p.thinker, { share: true });
   const c = await call('me', p.coach), s = JSON.stringify(c); assert.ok(s.includes('Papaya')); for (const w of ['Kumquat', COLD]) assert.ok(!s.includes(w), w); assert.equal(c.last.status, 'asked');
 });
-test('not sharing means not sharing', async () => { const p = await pair(); await call('cold', p.thinker, { text: COLD }); await call('draft', p.thinker, { text: 'She is selfish and I am going to leave the group today.' }); await call('finish', p.thinker, { answer: 'Papaya maybe she was busy with her own exams', share: false }); const c = await call('me', p.coach); assert.ok(!JSON.stringify(c).includes('Papaya')); });
+test('not sharing means not sharing', async () => { const p = await pair(); await call('cold', p.thinker, { text: COLD }); await call('draft', p.thinker, { text: 'She is selfish and I am going to leave the group today.' }); await call('answer', p.thinker, { text: 'Papaya maybe she was busy with her own exams' }); await call('finish', p.thinker, { share: false }); const c = await call('me', p.coach); assert.ok(!JSON.stringify(c).includes('Papaya')); });
 test('the order stays hidden until the coach picks', async () => {
   const p = await pair(); await call('cold', p.thinker, { text: COLD });
   assert.equal((await call('cold', p.thinker, { text: COLD })).status, 400);
@@ -28,8 +28,8 @@ test('links only open their own side, and distress is not stored', async () => {
 });
 test('a feather crosses without words, and "too much" changes the question', async () => {
   const p = await pair(); await call('cold', p.thinker, { text: COLD }); await call('draft', p.thinker, { text: 'Kumquat is selfish and I am going to leave the group today.' });
-  const q1 = (await call('me', p.thinker)).open.question; await call('finish', p.thinker, { answer: 'Papaya maybe she was busy with her exams', feel: 'much', share: false });
+  const q1 = (await call('me', p.thinker)).open.question; await call('answer', p.thinker, { text: 'Papaya maybe she was busy with her exams' }); await call('finish', p.thinker, { feel: 'much', share: false });
   const c = await call('me', p.coach); assert.equal(c.last.feel, 'much'); assert.ok(!/Papaya|Kumquat/.test(JSON.stringify(c)));
   await call('draft', p.thinker, { text: 'Kumquat did it again and I am leaving the group for good.' }); assert.notEqual((await call('me', p.thinker)).open.question, q1);
-  await call('finish', p.thinker, { answer: '', feel: 'nonsense' }); assert.equal((await call('me', p.coach)).last.feel, null);
+  await call('answer', p.thinker, { text: '' }); await call('finish', p.thinker, { feel: 'nonsense' }); assert.equal((await call('me', p.coach)).last.feel, null);
 });
