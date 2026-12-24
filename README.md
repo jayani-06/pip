@@ -1,6 +1,32 @@
-# Pip
+# Pip: One Loop, Two Learners
 
-Coaching without a conversation. A coach shapes how someone thinks, and the two never talk. Pip, a small sparrow, carries one question across. The thinker sends back a feather that says how it felt, with no words.
+**Coaching without a conversation.** A coach helps a friend think, and the two never talk. The friend shares a small clue. The coach can only answer by picking a question. Pip, a small sparrow, asks it in private, and the coach finds out if it helped. Both of them learn.
+
+| Try it | What you'll see |
+|---|---|
+| [The example pair](https://pip-vercel1vers.vercel.app/#example) | Be the coach, then the friend, on your own, in about two minutes |
+| [One coach, eight people](https://pip-vercel1vers.vercel.app/#many) | What it could look like for a trained coach |
+| [How I'd find out if Pip works](https://pip-vercel1vers.vercel.app/#test) | My riskiest guess, and what would prove me wrong |
+| [With a real friend](https://pip-vercel1vers.vercel.app) | Two private links, one each |
+
+<p><img src="docs/coach-picks.webp" width="49%" alt="The coach sees a one-line clue and picks one of five questions"> <img src="docs/one-coach-many.webp" width="49%" alt="One coach's page with eight made-up people, grouped by who is waiting"></p>
+
+## Four files worth reading
+
+1. **`lib/core.js`**: the wall. `view()` lists everything each person may see. Nothing else crosses.
+2. **`lib/clue.js`**: the clue, what the coach has learned, and the question Pip would have picked itself.
+3. **`lib/loop.js`**: the coaching. Plain rules, no AI.
+4. **`test/clue.test.js`** and **`test/wall.test.js`**: checks that private words stay private.
+
+## What this doesn't show
+
+Nobody has tested Pip with real pairs yet. The tests show that the rules hold, not that they help anyone. It isn't therapy, and clinicians should design the safety part before real use. More under [Known limits](#known-limits).
+
+## How it was made
+
+By Pu Jayani for the Wysa product internship, Problem 1, working with Claude (Anthropic). Claude wrote the code and tests and drew the pictures in code. I chose what to build, what to change and what to drop. No AI is used in the coaching. One small open model looks for worrying words, for safety only.
+
+![Drawings from the friend's side of Pip](docs/drawings.webp)
 
 ## Run it
 
@@ -8,7 +34,7 @@ Needs Node 22.13 or newer.
 
 ```
 npm install
-npm start      # http://localhost:3000
+npm start           # http://localhost:3000
 npm test
 node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 ```
