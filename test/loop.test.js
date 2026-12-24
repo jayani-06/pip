@@ -2,9 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MOVES, wording } from '../lib/moves.js';
-import { ASK, KINDS, MOST, TAPS, suits, next, words, outcome, advice } from '../lib/loop.js';
+import { ASK, KINDS, MOST, TAPS, DOORS, ROUTES, OPEN, PICKS, NOTES, LOW, SINCE, suits, next, words, picks, outcome, advice } from '../lib/loop.js';
 import { guard } from '../lib/engine.js';
-import { HI } from '../lib/hindi.js';
+import { HI, WORDS } from '../lib/hindi.js';
 import { core } from '../lib/core.js';
 import { desk } from '../lib/desk.js';
 
@@ -12,7 +12,7 @@ const all = (h) => [...Array(wording.count(h)).keys()];
 /** Walks every possible run of taps from one starting point. */
 function walk(o, seen) {
   const q = next(o); if (q.end) { seen(o, q.end); return; }
-  const line = words(q, o.habit); assert.ok(line, 'there is always a real question'); assert.ok(!o.asks.some((a) => words(a, o.habit) === line), `asked twice: ${line}`);
+  if (q.stage === 'wide' && ROUTES[o.door || 'mind'].earn) assert.ok(OPEN[o.habit].includes(q.v), 'only questions that make sense without a named problem'); const line = words(q, o.habit); assert.ok(line, 'there is always a real question'); assert.ok(!o.asks.some((a) => words(a, o.habit) === line), `asked twice: ${line}`);
   if (q.stage === 'wide') assert.ok(o.set.includes(q.v), 'only what the coach approved');
   for (const feel of TAPS) if (feel !== 'notme' || q.stage === 'wide') walk({ ...o, asks: [...o.asks, { ...q, feel }] }, seen);
 }
@@ -23,16 +23,32 @@ test('every path ends, stays short, keeps the coach’s question in, and never p
     walk({ habit: m.id, set, kind, start, back, gentle: false, asks: [] }, (o, end) => {
       paths += 1; const n = o.asks.length, heavy = o.asks.filter((a) => a.feel === 'heavier').length, at = (s) => o.asks.some((a) => a.stage === s); long[n] = (long[n] || 0) + 1;
       assert.ok(n >= 1 && n <= MOST); assert.ok(heavy <= 2); if (heavy === 2) { assert.equal(end, 'rest'); assert.equal(o.asks.at(-1).feel, 'heavier', 'it stops at once'); }
-      if (heavy < 2) { assert.ok(at('step'), 'it always reaches a small step'); if (back !== 'notyet') assert.ok(at('wide'), 'the coach’s question is always asked'); }
+      if (heavy < 2) { assert.ok(at('step') || at('tiny'), 'it always reaches a small step'); if (back !== 'notyet') assert.ok(at('wide'), 'the coach’s question is always asked'); }
       if (o.asks.every((a) => a.feel === 'clearer')) assert.ok(n <= 3, 'when it is working, it is quick');
     });
   }
   console.log(`# ${paths.toLocaleString('en')} paths checked; questions asked: ${JSON.stringify(long)}`); assert.ok(paths > 50_000);
 });
+test('the other ways in: no blank walls, no coach’s question before it is earned, and gentle where it has to be', () => {
+  let paths = 0;
+  for (const door of Object.keys(DOORS).filter((d) => d !== 'mind')) for (const m of MOVES) for (const start of [1, 3, 5]) for (const back of ['fog', 'much'].includes(door) ? [null, 'nohelp', 'notyet'] : [null]) walk({ door, habit: m.id, set: all(m.id), kind: null, start, back, gentle: false, asks: [] }, (o, end) => {
+    paths += 1; const n = o.asks.length, heavy = o.asks.filter((a) => a.feel === 'heavier').length, at = (s) => o.asks.findIndex((a) => a.stage === s), w = at('wide');
+    assert.ok(n >= 1 && n <= ROUTES[door].most);
+    if (LOW.includes(door) || door === 'okay') assert.equal(w, -1, 'nobody who feels empty is asked to argue the other side'); else if (w >= 0 && !back) assert.ok(o.asks.slice(0, w).some((a) => a.feel === 'clearer'), 'only once something feels lighter');
+    if (door === 'numb') { assert.ok(n <= 3 && heavy <= 1); if (heavy) assert.equal(end, 'rest'); }
+    if (end !== 'rest') assert.ok(at(ROUTES[door].path.at(-1)) >= 0 || at('tiny') >= 0, 'it always ends on something small');
+  });
+  console.log(`# ${paths.toLocaleString('en')} more paths for the other ways in`); assert.ok(paths > 5000);
+});
+test('“I don’t know” is an answer: the next question is easier, never the end', () => {
+  const o = { door: 'mind', habit: 'view', set: all('view'), kind: 'person', start: 2, back: null, asks: [] }, a = next(o), b = next({ ...o, asks: [{ ...a, feel: 'dunno' }] }); assert.equal(b.stage, 'name'); assert.ok(picks(b).length > 3, 'something to point at');
+  const c = next({ ...o, asks: [{ stage: 'see', v: 0, feel: 'clearer' }, { stage: 'wide', v: 0, feel: 'clearer' }, { stage: 'step', v: 0, feel: 'dunno' }] }); assert.equal(c.stage, 'tiny'); assert.ok(picks(c));
+});
 test('every question is a question, suits something, and exists in Hindi', () => {
-  for (const s of ['see', 'step', 'ease']) { assert.equal(suits[s].length, ASK[s].length); assert.equal(HI.loop[s].length, ASK[s].length); for (const q of ASK[s]) assert.equal(guard(q), null, q); }
+  for (const s of Object.keys(ASK).filter((k) => k !== 'back')) { if (suits[s]) assert.equal(suits[s].length, ASK[s].length); assert.equal(HI.loop[s].length, ASK[s].length); for (const q of ASK[s]) assert.equal(guard(q), null, q); }
   for (const k of ['nohelp', 'notyet']) { assert.equal(guard(ASK.back[k]), null); assert.ok(HI.loop.back[k]); }
   for (const m of MOVES) { assert.equal(suits[m.id].length, wording.count(m.id)); assert.equal(HI.ask[m.id].length, wording.count(m.id)); }
+  for (const x of [...Object.values(PICKS).flatMap((p) => Object.values(p).flat()), ...Object.values(DOORS), ...Object.values(SINCE), ...Object.values(NOTES)]) assert.ok(WORDS[x], `no Hindi for: ${x}`);
   for (const s of Object.values(suits).flat()) assert.ok(s.every((k) => KINDS[k]));
 });
 test('it changes with the person', () => {
@@ -62,4 +78,18 @@ test('stopping early, double taps and distress are all safe', () => {
   const x = start(); x.act('draft', { text: D, kind: 'person', clear: 1 }); x.act('ask', { text: 'one two three', feel: 'same', n: 0 }); x.act('ask', { text: 'again', feel: 'same', n: 0 }); assert.equal(x.me().open.n, 1);
   assert.equal(x.act('ask', { text: 'I want to die', feel: 'same', n: 1 }).kind, 'self'); assert.equal(x.me().open.n, 1); assert.throws(() => x.act('finish', { clear: 3 })); x.act('stop', {}); x.act('finish', { clear: 1 }); assert.equal(x.boss().last.status, 'notyet'); assert.equal(x.me().checkin, null);
   assert.throws(() => x.act('draft', { text: D, kind: 'nonsense', clear: 2 })); assert.throws(() => x.act('draft', { text: D, kind: 'past', clear: 9 }));
+});
+
+test('someone who comes in empty: nothing to write, no door shown to the coach, and rest is not a task', () => {
+  const x = start(); x.act('draft', { door: 'numb', clear: 1, since: 'days' }); const q = x.me().open; assert.equal(q.stage, 'gentle'); assert.ok(q.picks); answer(x, 'Lying down', 'same'); while (x.me().open.stage !== 'tiny') answer(x, '', 'same'); answer(x, 'Nothing, just rest', 'clearer'); assert.equal(x.me().open.step, null);
+  x.act('finish', { clear: 2, share: 'none' }); assert.equal(x.me().checkin, null); assert.ok(!/numb|gentle|"door"|days|Lying|support|checked/.test(JSON.stringify(x.boss()))); assert.equal(x.boss().last.reach, false);
+  x.act('draft', { door: 'flat', clear: 1 }); answer(x, 'Music'); answer(x, 'Open a window'); x.act('finish', { clear: 2, share: 'step', reach: true }); assert.equal(x.boss().advice, 'reach'); assert.match(x.boss().last.step, /window/);
+  x.act('checkin', { how: 'notyet' }); assert.equal(x.me().open, null, 'nobody is asked why they could not');
+});
+test('two weeks, or three low visits in a row, is met with help and one plain question', () => {
+  const x = start(), low = (since) => x.act('draft', { door: 'numb', clear: 1, since }), end = () => { x.act('stop', {}); x.act('finish', { clear: 1 }); };
+  low('long'); assert.equal(x.me().open.support, true); assert.throws(() => answer(x, 'Lying down')); assert.equal(x.act('heard', { reply: 'yes' }).kind, 'told'); assert.equal(x.me().open, null); assert.equal(x.boss().garden.length, 0, 'nothing kept');
+  low('long'); x.act('heard', { reply: 'no' }); assert.equal(x.me().open.support, false); end(); low('long'); assert.equal(x.me().open.support, false, 'not every single time'); end(); low('today'); end(); low('today'); assert.equal(x.me().open.support, true); x.act('heard', { reply: 'skip' }); assert.ok(x.me().open.question);
+  const y = start(); y.act('draft', { door: 'okay', clear: 4, since: 'long' }); assert.equal(y.me().open.support, false); assert.equal(y.act('draft', {}).ok, true);
+  const z = start(); assert.equal(z.act('draft', { door: 'numb', clear: 1, text: 'I want to die' }).kind, 'self'); assert.equal(z.me().open, null);
 });

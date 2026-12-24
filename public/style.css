@@ -176,3 +176,4 @@ section.pairs{padding-bottom:0;margin-bottom:0}
 .step{background:var(--mint);border-radius:var(--hand);padding:12px 20px 16px;margin-top:14px}.tapq{font-weight:600;margin-top:18px!important}.plain{filter:grayscale(1) opacity(.6)}.kinds{max-width:560px;margin-inline:auto}.solo{margin-top:22px!important;border-top:1px solid var(--line);padding-top:16px}.linked h2::first-letter{text-transform:uppercase}.stack .feathers{margin-top:8px}
 @media(max-width:760px){.opts.ways,.opts.kinds{grid-template-columns:1fr}.five{gap:7px}.phone{min-height:318px}}
 .linked h3::first-letter{text-transform:uppercase}
+.doors button{text-align:center}.picks{margin:14px 0 12px}.picks+textarea{min-height:76px}.three{max-width:640px;margin-inline:auto}.reach{display:block;margin:20px auto 0}.reach[aria-pressed=true]{background:var(--lilac);font-weight:600}
