@@ -11,5 +11,10 @@
     "start": "node server.js",
     "test": "node --test test/*.test.js",
     "build": "node web/build.js"
+  },
+  "dependencies": {
+    "@energetic-ai/core": "0.2.0",
+    "@energetic-ai/embeddings": "0.2.0",
+    "@energetic-ai/model-embeddings-en": "0.2.0"
   }
 }

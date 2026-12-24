@@ -2,9 +2,10 @@
 import { createHash } from 'node:crypto';
 import { cloud, redis } from '../lib/cloud.js';
 import { Oops } from '../lib/core.js';
+import { readFor, readMind } from '../lib/mind.js';
 
 const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL, key = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-const svc = url && key ? cloud(redis(url, key)) : null;
+const svc = url && key ? cloud(redis(url, key), readFor) : null;
 
 async function read(req) {
   let b = req.body;
@@ -17,13 +18,15 @@ async function read(req) {
 async function answer(req) {
   const name = new URL(req.url, 'http://x').pathname.split('/').pop(), token = String(req.headers['x-token'] || '');
   if (name === 'ready') return { ready: Boolean(svc) };
-  if (!svc) throw new Oops('The shared notebook isn’t connected yet.', 503);
+  if (!svc && name !== 'read') throw new Oops('The shared notebook isn’t connected yet.', 503);
   if (name === 'me' && req.method === 'GET') return svc.view(token, req.headers['x-lang']);
   if (req.method !== 'POST') throw new Oops('Not found.', 404);
   const b = await read(req);
-  if (name !== 'new') return svc.act(token, name, b);
-  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0];
-  return svc.newPair(b.name, b.thinkerName, createHash('sha256').update(ip).digest('hex').slice(0, 16));
+  if (name !== 'new' && name !== 'read') return svc.act(token, name, b);
+  const who = createHash('sha256').update(String(req.headers['x-forwarded-for'] || '').split(',')[0]).digest('hex').slice(0, 16);
+  if (name === 'new') return svc.newPair(b.name, b.thinkerName, who);
+  // "Play both sides": reads the words, answers, and keeps nothing.
+  if (svc) await svc.slow('read', who, 60); return (await readMind([].concat(b.texts || []).slice(0, 4))) || {};
 }
 export default async function handler(req, res) {
   let code = 200, out;

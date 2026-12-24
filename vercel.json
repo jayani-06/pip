@@ -42,5 +42,11 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/*.js": {
+      "includeFiles": "node_modules/@energetic-ai/**",
+      "maxDuration": 30
+    }
+  }
 }

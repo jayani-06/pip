@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { openStore } from './lib/store.js';
 import { core, Oops } from './lib/core.js';
+import { readFor, readMind } from './lib/mind.js';
 
 const FILES = { '/': ['index.html', 'text/html'], '/app.js': ['app.js', 'text/javascript'], '/fx.js': ['fx.js', 'text/javascript'], '/style.css': ['style.css', 'text/css'],
   ...Object.fromEntries(['moves', 'engine', 'stories', 'papers', 'core', 'id', 'care', 'cues', 'hindi'].map((f) => [`/lib/${f}.js`, [`../lib/${f}.js`, 'text/javascript']])) };
@@ -35,7 +36,9 @@ export function createServer({ file = ':memory:' } = {}) {
     if (req.method !== 'POST') throw new Oops('Not found.', 404);
     const b = await body(req);
     if (path === '/api/new') { if (!okCreate(ip)) throw new Oops('Too many new pairs. Wait a minute.', 429); return svc.newPair(b.name, b.thinkerName); }
-    return svc.act(token, path.slice(5), b);
+    if (path === '/api/read') return (await readMind([].concat(b.texts || []).slice(0, 4))) || {};
+    const mind = await readFor(path.slice(5), b);
+    return svc.act(token, path.slice(5), b, mind);
   }
 
   return http.createServer(async (req, res) => {

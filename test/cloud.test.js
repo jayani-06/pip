@@ -4,11 +4,12 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { execFileSync } from 'node:child_process';
 import { redis, cloud } from '../lib/cloud.js';
+import { readFor } from '../lib/mind.js';
 const PORT = process.env.TEST_REDIS; const skip = PORT ? false : 'set TEST_REDIS to a port';
 // Stands in for the hosted database's web address.
 const rest = http.createServer(async (q, s) => { let b = ''; for await (const c of q) b += c; try { s.end(JSON.stringify({ result: JSON.parse(execFileSync('redis-cli', ['-p', PORT, '--json', ...JSON.parse(b)], { encoding: 'utf8' })) })); } catch (e) { s.statusCode = 400; s.end(JSON.stringify({ error: e.message })); } });
 await new Promise((r) => rest.listen(0, r)); test.after(() => rest.close());
-const raw = redis(`http://localhost:${rest.address().port}`, 't'), svc = cloud(raw);
+const raw = redis(`http://localhost:${rest.address().port}`, 't'), svc = cloud(raw, readFor);
 const COLD = 'I would look at what is really going on before changing anything at all.';
 
 test('two people moving at the same moment both get saved', { skip }, async () => {

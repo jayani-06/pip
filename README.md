@@ -4,9 +4,10 @@ Coaching without a conversation. A coach shapes how someone thinks, and the two 
 
 ## Run it
 
-Needs Node 22.13 or newer. There is nothing to install.
+Needs Node 22.13 or newer.
 
 ```
+npm install
 npm start      # http://localhost:3000
 npm test
 node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
@@ -22,6 +23,7 @@ node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 - `lib/engine.js` spots a habit in a draft, guards what Pip carries, strips contact details
 - `lib/care.js` notices when someone may need a person, not a question
 - `lib/cues.js` the phrases that show each habit
+- `lib/mind.js` a small open model (Universal Sentence Encoder through EnergeticAI, Apache 2.0) that runs on Pip's own server, so no words go to an AI company. `node train/train.mjs` retrains its classifiers
 - `lib/hindi.js` the thinker's side in Hindi
 - `lib/core.js` two people on two devices. The `view` function is the wall between them
 - `lib/stories.js`, `lib/papers.js` the stories and the research
@@ -35,8 +37,10 @@ node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 
 ## Known limits
 
-- **Safety:** `lib/care.js` is a phrase list in English, with some Hindi and Tamil. Clear signs stop the session, unclear ones ask first. On 20 new sentences written to test it, it caught 12. The missed ones were then added, so expect it to miss others. That is why a "Not okay right now?" button and the helpline are on every writing screen. Clinicians should design the real thing.
-- **Habits:** `lib/cues.js` also matches phrases. On 30 new sentences it spotted 10, and it wrongly spotted a habit in 0 of 18. So the thinker can tap "I already thought of that" and point at the sentence.
+- **Safety:** phrases (`lib/care.js`) stop a session when the sign is clear. A small model (`lib/mind.js`) reads meaning and can only make Pip ask. On 15 new messages with indirect signs, phrases caught 0 and both together caught 8. They also asked on 1 of 15 ordinary messages. So it still misses many, and a "Not okay right now?" button and the helpline are on every writing screen. Clinicians should design the real thing.
+- **Habits:** on 30 new sentences, phrases (`lib/cues.js`) spotted 8 and both together 22, with 2 wrong hits in 60 checks. The thinker can still tap "I already thought of that".
+- Claude wrote the training examples (`train/examples/`) and the test sentences, so these numbers are a rough guide, not a study.
+- The model reads English only. Hindi and Tamil rely on phrases.
 - A private link is the login. Anyone who has it can open that side.
 - Hindi covers the thinker's side only, and a Hindi speaker hasn't checked it yet.
 - Nobody has tested Pip with real pairs yet.

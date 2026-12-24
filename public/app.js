@@ -60,8 +60,8 @@ function home() {
 // ---------- stories: one tap at a time ----------
 let R = null;
 const blank = { id: 'own', kind: 'rabbit', name: 'You', sky: 'dusk', own: true, draft: '', note: '', habit: '', answer: '', iff: '', then: '' };
-function begin(s) { R = { ...s, step: 0, variant: 0, tap: {}, share: null, feel: null, guess: s.own ? null : s.habit, pick: null, tip: false, pause: false, soft: false, help: false, okay: false, claim: null, claiming: false, flip: s.id.length % 2 === 0, went: null }; if (!s.own) { R.reply = s.answer; R.answer = ''; R.plan = s.then; R.then = ''; } }
-const own = () => (R.habit ? detect(R.draft, [R.habit])[R.habit] || R.claim : null);
+function begin(s) { R = { ...s, step: 0, variant: 0, tap: {}, share: null, feel: null, guess: s.own ? null : s.habit, pick: null, tip: false, pause: false, soft: false, help: false, okay: false, mind: {}, read: '', claim: null, claiming: false, flip: s.id.length % 2 === 0, went: null }; if (!s.own) { R.reply = s.answer; R.answer = ''; R.plan = s.then; R.then = ''; } }
+const own = () => (R.habit ? detect(R.draft, [R.habit])[R.habit] || R.mind?.[R.habit] || R.claim : null);
 const helpLine = () => `<p class="help"><button class="text" data-a="notok">${T('Not okay right now?')}</button> <span class="small mute">${hindi() ? 'टेली-मानस' : 'Tele MANAS'} <a href="tel:14416">14416</a></span></p>`;
 const status = () => (own() ? 'own' : R.answer.trim().split(/\s+/).length >= 6 ? 'asked' : 'missing');
 const question = () => wording(R.habit, R.variant);
@@ -83,7 +83,7 @@ const STORY = [
 ];
 const STARTERS = ['Someone upset me when ', "I can't decide between ", 'I messed up when ', "I've decided to "];
 const OWN = [
-  { by: 'them', pip: 'p-away', html: () => `<h2>What’s on your mind?</h2><div class="row" style="margin-top:10px">${STARTERS.map((t) => `<button data-a="starter" data-v="${esc(t)}" style="min-height:44px;padding:8px 14px;font-weight:400">${esc(t.trim())}…</button>`).join('')}</div><textarea id="draft" class="left" data-k="draft" maxlength="2000" aria-label="What’s on your mind" placeholder="Tap a starter, or just write">${esc(R.draft)}</textarea><p class="mute small">The coach will never see this.</p>${helpLine()}`, ok: () => R.draft.trim().length >= 30 || 'Write a sentence or two first.', next: 'Pass to your coach' },
+  { by: 'them', pip: 'p-away', html: () => `<h2>What’s on your mind?</h2><div class="row" style="margin-top:10px">${STARTERS.map((t) => `<button data-a="starter" data-v="${esc(t)}" style="min-height:44px;padding:8px 14px;font-weight:400">${esc(t.trim())}…</button>`).join('')}</div><textarea id="draft" class="left" data-k="draft" maxlength="2000" aria-label="What’s on your mind" placeholder="Tap a starter, or just write">${esc(R.draft)}</textarea><p class="mute small">The coach will never see this.${mode === 'live' ? ' Pip’s server reads it for signs you may need support, and doesn’t keep it.' : ''}</p>${helpLine()}`, ok: () => R.draft.trim().length >= 30 || 'Write a sentence or two first.', next: 'Pass to your coach' },
   { by: 'coach', pip: 'p-coach', html: () => `<h2>Coach, what do you notice?</h2><textarea id="note" class="left" data-k="note" maxlength="800" aria-label="Your private note" placeholder="They decide fast and only see their own side.">${esc(R.note)}</textarea><p class="mute small">Only you see this note.</p>${helpLine()}`, ok: () => R.note.trim().length >= 15 || 'Write a short note first.' },
   { by: 'coach', pip: 'p-coach', html: () => { const s = suggestMoves(R.note)[0]; return `<h2>Pick one habit to build</h2>${opts('ownhabit', MOVES.map((m) => [m.id, m.short]), R.habit)}${s ? `<p class="hint">From your note, “${esc(moveById[s].short)}” could fit.</p>` : ''}`; }, ok: () => Boolean(R.habit) || 'Pick one habit.' },
   { by: 'pip', pip: 'p-mid', bubble: () => (own() ? ['pipb', 'Nothing to carry! The first thought already did it.', 'Pip'] : ['pipb', question(), 'Pip will ask']), html: () => (own() ? '<h2>That habit is already there</h2>' : '<h2>Happy with this question?</h2><button data-a="reword">Try another one</button>'), next: 'Pass it back' },
@@ -135,7 +135,7 @@ const why = () => `<section class="wrap"><h1>Why it works</h1><p style="margin-t
 <section class="wrap two"><div class="stack"><h2>What we don’t know yet</h2><p>These papers support the parts. Nobody has tested Pip itself. The next step is a trial with real pairs.</p></div><div class="stack"><h2>What Pip is not</h2><p>It isn’t therapy. If someone writes about hurting themselves, Pip stops and shows a helpline. That check is a short list of phrases, so it will miss things.</p></div></section>${foot}`;
 
 // ---------- two devices (server version only) ----------
-let token = '', me = null, L = {}, busy = false;
+let token = '', me = null, L = {}, busy = false, okay = false; // okay: they told Pip to carry on, so don't ask again this round
 async function api(path, body, as = token) { const r = await fetch(`api/${path}`, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', 'x-token': as, 'x-lang': lang }, body: body && JSON.stringify(body) }); const d = await r.json().catch(() => ({ error: 'No answer from the server.' })); if (!r.ok) throw Object.assign(new Error(d.error), { status: r.status }); return d; }
 // Pairs made or opened here, so a closed tab never locks anyone out, and a coach can see everyone at once.
 const pairs = () => box.get('pip:pairs') || [];
@@ -172,7 +172,7 @@ function live() {
   const [by, pip, html] = liveCard(), th = me.role === 'thinker', other = lang === 'hi' ? ['en', 'English'] : ['hi', 'हिन्दी'];
   swap($('#slot'), `<div class="panel stack" lang="${hindi() ? 'hi' : 'en'}"><p class="mute small">${esc(me.name)}, ${th ? T('thinking') : 'coaching'}${th ? ` <button class="text tongue" data-a="lang" data-v="${other[0]}" lang="${other[0]}">${other[1]}</button>` : ''}</p>${html}</div>`); requestAnimationFrame(() => pose(by, pip));
 }
-async function sendLive(name, body) { const r = await api(name, body); if (r.pause && r.kind === 'soft') { L.soft = [name, body]; live(); return; } L = r.pause ? { pause: r.kind } : {}; me = await api('me'); live(); window.scrollTo({ top: 0 }); }
+async function sendLive(name, body) { const r = await api(name, okay ? { ...body, okay } : body); if (name === 'finish') okay = false; if (r.pause && r.kind === 'soft') { L.soft = [name, body]; live(); return; } L = r.pause ? { pause: r.kind } : {}; me = await api('me'); live(); window.scrollTo({ top: 0 }); }
 
 // Looks for news while someone waits, and never while they are writing or choosing.
 const waiting = () => me && !L.pause && !L.help && !L.soft && !L.del && !busy && !$('details[open]') && (me.role === 'coach' ? me.intent && !L.edit : !me.ready && !me.cold);
@@ -199,13 +199,19 @@ async function copyText(t) {
 }
 
 const halfway = () => { const s = box.get('pip:own', 'sessionStorage'); return s?.own && s.draft && s.share === null ? s : null; };
+// Asks Pip's own server what the thinker's words mean. If it can't answer, the phrase lists still work.
+async function readOwn() {
+  const texts = [R.draft, R.answer, R.iff, R.then], key = JSON.stringify(texts); if (R.read === key) return false;
+  const here = R, d = await Promise.race([api('read', { texts }).catch(() => null), new Promise((r) => { setTimeout(r, 6000, null); })]); if (here !== R || !d) return false;
+  R.read = key; if (!R.answer) R.mind = d.habits || {}; return Boolean(d.heavy);
+}
 function solo() { const s = halfway(); begin(blank); if (s) Object.assign(R, s, { help: false, soft: false }); play(true); }
 
 // ---------- what buttons do ----------
 const acts = {
-  next() { const f = FR()[R.step], ok = f.ok ? f.ok() : true; if (ok !== true && R.own) { toast(typeof ok === 'string' ? ok : 'Choose one first.'); return; } if (R.own) { const mine = concern(R.draft, R.answer, R.iff, R.then), note = concern(R.note), hard = [mine, note].find((x) => x && x !== 'soft'); if (hard) { R.draft = R.answer = R.iff = R.then = R.note = ''; R.pause = hard === mine ? mine : 'other'; play(); return; } if ((mine || note) && !R.okay) { R.soft = true; play(); return; } } turn(seen().find((i) => i > R.step)); },
+  async next() { const f = FR()[R.step], ok = f.ok ? f.ok() : true; if (ok !== true && R.own) { toast(typeof ok === 'string' ? ok : 'Choose one first.'); return; } if (R.own) { const mine = concern(R.draft, R.answer, R.iff, R.then), note = concern(R.note), hard = [mine, note].find((x) => x && x !== 'soft'); if (hard) { R.draft = R.answer = R.iff = R.then = R.note = ''; R.pause = hard === mine ? mine : 'other'; play(); return; } const heavy = !mine && !note && mode === 'live' && await readOwn(); if ((mine || note || heavy) && !R.okay) { R.soft = true; play(); return; } } turn(seen().find((i) => i > R.step)); },
   notok() { const x = me ? L : R; if (x.soft) { x.soft = null; } x.help = true; me ? live() : play(); }, back2() { (me ? L : R).help = false; me ? live() : play(); },
-  imokay() { if (!me) { R.soft = false; R.okay = true; play(); return acts.next(); } const [name, body] = L.soft; L.soft = null; return sendLive(name, { ...body, okay: true }); },
+  imokay() { if (!me) { R.soft = false; R.okay = true; play(); return acts.next(); } const [name, body] = L.soft; L.soft = null; okay = true; return sendLive(name, body); },
   claim() { R.claiming = !R.claiming; play(); }, claimat(e) { R.claim = sentences(R.draft)[Number(e.dataset.v)]; R.claiming = false; ping(5); hop('.them'); play(); },
   lclaim() { L.claim = !L.claim; live(); }, lclaimat: (e) => sendLive('claim', { at: Number(e.dataset.v) }),
   async lang(e) { lang = e.dataset.v; box.set('pip:lang', lang); me = await api('me'); live(); },
@@ -271,7 +277,7 @@ async function route() {
   const goHome = () => { app.innerHTML = home(); $('#stage .pip').classList.remove('p-away'); startFx($('#fx'), 'day'); };
   if (s) { begin(s); play(true); } else if (h === 'why') app.innerHTML = why();
   else if (h === 'own') { const alone = website || (mode === 'live' && !(await api('ready').catch(() => ({}))).ready); if (location.hash !== '#own') return; if (alone) solo(); else { app.innerHTML = ownIntro(); freshNews(); } }
-  else if (h.startsWith('k-') && !website) { token = h.slice(2); L = box.get(`pip:draft:${token}`, 'sessionStorage') || {}; try { me = await api('me'); keep(); app.innerHTML = ''; live(); } catch (e) { goHome(); toast(e.message); } } else goHome();
+  else if (h.startsWith('k-') && !website) { token = h.slice(2); okay = false; L = box.get(`pip:draft:${token}`, 'sessionStorage') || {}; try { me = await api('me'); keep(); app.innerHTML = ''; live(); } catch (e) { goHome(); toast(e.message); } } else goHome();
 }
 addEventListener('hashchange', route);
 const hot = window.claude?.hot;
