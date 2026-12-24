@@ -13,7 +13,7 @@ for (const s of STORIES) test(`story: ${s.title}`, () => {
   assert.ok(detect(s.after, [s.habit])[s.habit], 'the later answer must show it');
   assert.equal(guard(wording(s.habit), { note: s.note }), null);
   assert.ok(guard(s.note.split(/(?<=[.!?])\s/)[0], { note: s.note }), 'the coach note must not pass');
-  assert.match(guard(s.advice), /advice/); assert.equal(s.others.length, 2);
+  assert.match(guard(s.advice), /advice/); assert.notEqual(s.miss.habit, s.habit); assert.ok(s.line && s.miss.reply); assert.equal(guard(wording(s.miss.habit), { note: s.note }), null);
   assert.ok(pickQuote(s.draft, s.habit, []));
   assert.ok(s.answer.split(' ').length >= 6 && !needsPause(s.draft, s.answer));
   assert.ok(choices(s.habit).some((c) => c.id === s.habit) && choices(s.habit).length === 3);

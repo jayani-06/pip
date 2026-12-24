@@ -13,8 +13,8 @@ npm test
 node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 ```
 
-- **Stories:** six invented people, eight short scenes each, played with taps.
-- **Try your own:** on the server version, two people get a private link each. On the website version, two people share one device.
+- **Play:** you are the coach for six invented friends. You can't talk to them. You pick what Pip carries, see what it does to the knot above their head, then guess which answer came a week later.
+- **With a friend:** two people get a private link each. Without the server, both sides share one device.
 - **Why it works:** the papers behind each choice, and what they do not show.
 
 ## Where things are
@@ -26,7 +26,7 @@ node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 - `lib/mind.js` a small open model (Universal Sentence Encoder through EnergeticAI, Apache 2.0) that runs on Pip's own server, so no words go to an AI company. `node train/train.mjs` retrains its classifiers
 - `lib/hindi.js` the thinker's side in Hindi
 - `lib/core.js` two people on two devices. The `view` function is the wall between them
-- `lib/stories.js`, `lib/papers.js` the stories and the research
+- `lib/stories.js`, `lib/papers.js` the six friends and the research
 - `art/` every picture, drawn in code. `python3 art/render.py` repaints them (needs Playwright)
 - `public/fx.js` petals, fireflies, ripples and sound
 - `test/` runs every story through the real rules, and checks what must not cross between two people
