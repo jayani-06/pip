@@ -10,11 +10,11 @@ export function wash(cv, now = {}) {
   const soft = (X, Y, R, c, a) => { const g = x.createRadialGradient(X, Y, 0, X, Y, R); g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(.6, `rgba(${c},${a * .85})`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.fillRect(X - R, Y - R, R * 2, R * 2); };
   const draw = (ms) => {
     if (dead) return; raf = requestAnimationFrame(draw); const calm = front >= 1.4 && S.clear >= 1 && !drops.length && !Object.keys(to).length && !(S.frame && t < 6); if (document.hidden || (calm && ms - last < 60)) return; // still water needs few frames
-    const dt = Math.min(.25, (ms - last) / 1000 || .016); last = ms; t += still ? 0 : dt; S.frame?.(dt);
+    const gap = last ? (ms - last) / 1000 : .016, dt = Math.min(.25, gap); last = ms; t += still ? 0 : dt; S.frame?.(dt);
     for (const k of Object.keys(to)) { const d = to[k].v - S[k]; S[k] += d * Math.min(1, dt * to[k].s); if (Math.abs(d) < .001) { S[k] = to[k].v; delete to[k]; } }
     const w = Math.round(cv.clientWidth), h = Math.round(cv.clientHeight); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     x.fillStyle = `rgb(${PAPER})`; x.fillRect(0, 0, w, h); const shore = (1 - S.water) * h, H = Math.max(shore / SEA, w / 1.6, S.ground ? 0 : (h - shore) / (1 - SEA)), W = H * 1.6, X0 = (w - W) * S.focus, a = land(S.land), b = S.dawn > 0 && land((S.land + 1) % LANDS);
-    if (!a) return; if (front < 2) front += dt * 1.1;
+    if (!a) return; if (front < 2) front += Math.min(1.5, gap) * 1.1;
     x.drawImage(a, X0, shore - SEA * H, W, H); if (b) { x.globalAlpha = S.dawn; x.drawImage(b, X0, shore - SEA * H, W, H); x.globalAlpha = 1; }
     x.lineCap = 'round'; for (const [p, q, v] of waves) { const len = w * .07 * v, Y = shore + 8 + q * q * (h - shore) * .8, X = ((p + t * .008 * v) % 1.2 - .1) * w; x.strokeStyle = `rgba(255,253,244,${.2 + .16 * Math.sin(t * .8 + p * 40)})`; x.lineWidth = 1 + q * 3; x.beginPath(); x.moveTo(X, Y); x.quadraticCurveTo(X + len / 2, Y - 2, X + len, Y); x.stroke(); }
     if (S.clear < 1) { const k = 1 - S.clear; x.globalCompositeOperation = 'multiply'; x.fillStyle = `rgba(118,126,166,${k * .92})`; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over'; x.strokeStyle = `rgba(230,236,255,${k * .26})`; x.lineWidth = 1.4; x.beginPath(); for (const [p, q, v] of rain) { const Y = ((q + t * v * 1.5) % 1.15 - .1) * h, X = p * w * 1.15 - Y * .12; x.moveTo(X, Y); x.lineTo(X - h * .011, Y + h * .085); } x.stroke(); }
