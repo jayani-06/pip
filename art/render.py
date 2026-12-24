@@ -24,11 +24,18 @@ for k in ['duck','rabbit','fox','panda','cat','hedgehog']:
     JOBS[k]=(320,390,"X.translate(160,250);critter(X,'%s')"%k if k!='duck' else "X.translate(150,285);X.scale(1.1,1.1);duck(X)",.92)
 for k in ['duck','rabbit','fox','panda','cat','hedgehog','crane','pip-perch']:
     w,h,c,q=JOBS[k]; JOBS[k+'-blink']=(w,h,'BLINK=true;'+c+';BLINK=false',q)
+# The friend's side (friend.js): small things to try, faces for the buttons, and the three needs.
+import re
+src=open(here+'/friend.js').read()
+def names(o): b=src[src.index('const %s = {'%o):]; return re.findall(r'^  (\w+)\(X\) \{',b[:b.index('\n};')],re.M)
+for n in names('SCENE'): JOBS['try-'+n]=(640,480,'reseed(%d);SCENE.%s(X)'%(len(n)*31+ord(n[0]),n),.84)
+for n in names('FACE'): JOBS['face-'+n]=(240,220,'reseed(%d);FACE.%s(X)'%(len(n)*17+ord(n[0]),n),.88)
+for n in names('NEED'): JOBS['need-'+n]=(360,300,'reseed(%d);NEED.%s(X)'%(len(n)*13,n),.88)
 only=sys.argv[1:]
 with sync_playwright() as p:
     b=p.chromium.launch(); g=b.new_page(); g.on('pageerror',lambda e:print('ERR',e))
     g.set_content('<canvas id=c></canvas>')
-    g.add_script_tag(content=open(here+'/brush.js').read()+open(here+'/figures.js').read()+';window.run=(w,h,c,q)=>{const C=document.createElement("canvas");C.width=w;C.height=h;const X=C.getContext("2d");eval(c);BLINK=false;return C.toDataURL("image/webp",q)}')
+    g.add_script_tag(content=open(here+'/brush.js').read()+open(here+'/figures.js').read()+src+';window.run=(w,h,c,q)=>{const C=document.createElement("canvas");C.width=w;C.height=h;const X=C.getContext("2d");eval(c);BLINK=false;if(c.includes("(X)")&&/SCENE|FACE|NEED/.test(c)){const e=w>500?18:9;X.globalCompositeOperation="destination-out";[[0,0,e,0],[w,0,w-e,0],[0,0,0,e],[0,h,0,h-e]].forEach(([a,b,d,f])=>{const g=X.createLinearGradient(a,b,d,f);g.addColorStop(0,"#000");g.addColorStop(1,"rgba(0,0,0,0)");X.fillStyle=g;X.fillRect(0,0,w,h)})}return C.toDataURL("image/webp",q)}')
     for n,(w,h,c,q) in JOBS.items():
-        if only and n not in only: continue
+        if only and not any(n==o or (o.endswith('-') and n.startswith(o)) for o in only): continue
         d=g.evaluate('([w,h,c,q])=>run(w,h,c,q)',[w,h,c,q]); open(f'{out}/{n}.webp','wb').write(base64.b64decode(d.split(',')[1]))

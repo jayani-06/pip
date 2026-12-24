@@ -24,6 +24,7 @@ node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 - `lib/moves.js` nine thinking habits (six for decisions, three for hard moments), their questions, and why each works
 - `lib/loop.js` the coaching: plain rules, no AI. Pip asks a question, the person taps clearer, the same, heavier, "I don't know" or "this isn't me", and that tap decides what comes next. It ends in one small step, and the next visit starts with how that step went
 - `lib/nest.js` hard moments and getting started: what Pip offers, what it remembers, and the second look
+- `art/friend.js` the friend's drawings: 24 scenes, 18 faces and 3 needs. Run `python3 art/render.py try- face- need-` to repaint them
 - `lib/practice.js` the practice rounds. Their answers are our own idea of good coaching, not checked by anyone trained in counselling
 - `lib/desk.js` one pair kept in memory, for the cloud and for practising alone
 - `lib/engine.js` spots a habit in a draft, guards what Pip carries, strips contact details
