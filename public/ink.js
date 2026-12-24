@@ -1,109 +1,28 @@
-// The painting. A shader lays ink washes on paper; a brush paints the plants stroke by stroke. Nothing here is a picture file.
+// The painting: a finished ink landscape, with water, rain, ink drops and plants painted live on top.
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-export const LANDS = 8;
-// One column per landscape: sky above, sky below, ink, water, sun or moon.
-const PALETTE = [
-  ['#efd3bb', '#fbeedb', '#52657a', '#dbe8e2', '#d2432f'], ['#26335a', '#8c9bbd', '#18213f', '#62749f', '#fdf1cd'], ['#bfe0d6', '#faf0dc', '#2f665f', '#bfe0d8', '#ee9a80'],
-  ['#33295a', '#ad94bd', '#21173d', '#7a699b', '#ffe6bd'], ['#cbd9da', '#f4f0e5', '#3f5355', '#d9e3df', '#e8b96d'], ['#f0b06f', '#fde6c6', '#83402d', '#f0cfa6', '#cf3a24'],
-  ['#b99fd2', '#fbcdbb', '#4d3568', '#d8bcd6', '#f07c5a'], ['#f6e6cf', '#fbf3e4', '#6b6374', '#eee6d6', '#d2432f']];
-export const dark = (i) => i === 1 || i === 3;
-const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-const VERT = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
-const FRAG = `precision highp float;
-uniform vec2 R;uniform float T,C,K,F,G,Z,W;uniform vec4 D[8];uniform sampler2D N,P;
-float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return texture2D(N,(i+f+.5)/256.).r;}
-float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+17.7;a*=.5;}return s/.94;}
-vec3 pal(float x,float r){return texture2D(P,vec2(x/Z/${LANDS}.,(r+.5)/5.)).rgb;}
-void main(){
- vec2 u=gl_FragCoord.xy/R.y;float bl=fb(u*5.+vec2(C*5.,0.));vec2 q=u+(bl-.5)*.016;float x=C+u.x;
- vec3 hi=pal(x,0.),lo=pal(x,1.),ink=pal(x,2.),wa=pal(x,3.),su=pal(x,4.);
- float cl=fb(vec2(x*1.1+T*.012,q.y*3.2));
- vec3 c=mix(lo,hi,smoothstep(.42,1.08,q.y+(cl-.5)*.55));c=mix(c,lo,smoothstep(.56,.74,cl)*.45*smoothstep(W+.1,.8,q.y));
- // sun or moon: pigment gathers at its edge, the way a wet disc dries
- float seg=floor(x/Z),sx=(seg+.70)*Z;vec2 sd=vec2(x-sx,q.y-.76);float d=length(sd)-.082+(fb(u*13.+C*13.)-.5)*.016;
- float disc=smoothstep(.005,-.004,d);c=mix(c,mix(c,su,.55),exp(-max(d,0.)*13.)*.5);c=mix(c,su*(1.-.16*exp(-abs(d)*110.)),disc*(.86+.14*cl));
- for(int i=0;i<4;i++){float fi=float(i)/3.,px=u.x+C*mix(.14,.8,fi)+float(i)*13.7;
-  float r=1.-abs(2.*fb(vec2(px*mix(1.05,1.9,fi),float(i)*7.))-1.);float h=W+mix(.13,-.01,fi)+pow(r,2.2)*mix(.44,.17,fi)-.06;
-  float dd=h-q.y;if(dd>0.&&q.y>W){float tx=fb(vec2(px*7.+q.y*5.,q.y*24.));float a=(.24+.52*fi)*exp(-dd*mix(4.5,8.,fi))*(.55+.95*tx);
-   float st=smoothstep(.56,.70,fb(vec2(px*26.-dd*34.,dd*7.+float(i))))*exp(-dd*7.5)*(.2+.34*fi);float ed=exp(-dd*120.)*(.18+.4*n(vec2(px*30.,3.)));
-   c=mix(c,ink*mix(1.35,.82,fi),clamp(a+st+ed,0.,.94)*smoothstep(0.,.005,dd));}}
- c=mix(c,mix(lo,vec3(1.),.35),smoothstep(.12,0.,abs(q.y-W-.012+(cl-.5)*.05))*.72);
- if(q.y<W){float y=W-q.y;vec3 w=mix(lo,wa,smoothstep(0.,.13,y+(cl-.5)*.06));float l=fb(vec2(x*2.4+T*.05,y*78.-T*.05));
-  w=mix(w,ink,smoothstep(.62,.72,l)*.3*smoothstep(.0,.05,y));w=mix(w,vec3(1.),smoothstep(.36,.28,l)*.55);
-  float gl=smoothstep(.10,.0,abs(x-sx+(l-.5)*.16))*smoothstep(.45,.62,l)*exp(-y*5.);w=mix(w,su,gl*.75);c=w;}
- // a troubled mind: the ink runs dark, and it rains
- float rn=smoothstep(.80,.93,n(vec2((u.x+u.y*.22)*95.,u.y*3.5+T*5.)))*smoothstep(.35,.6,n(vec2(u.x*9.,T*.9)));
- vec3 storm=mix(c,c*vec3(.50,.53,.68)+vec3(.02,.03,.07),.85)+rn*.10;c=mix(storm,c,K);
- c=mix(c,vec3(.984,.964,.918),G*smoothstep(0.,.085,W-.035-q.y+(bl-.5)*.09));
- for(int i=0;i<8;i++){if(D[i].w>0.){float ag=D[i].z;vec2 e=vec2(x-D[i].x,u.y-D[i].y);float an=fb(e*9.+D[i].x*7.+40.)+.5*fb(e*26.+9.);float rr=.17*(1.-exp(-ag*1.5))*D[i].w;
-  float m=length(e)*(.55+.62*an)-rr;float k=smoothstep(.012,-.03,m)*exp(-ag*.42);float ring=exp(-abs(m)*70.)*exp(-ag*.42);c=mix(c,mix(ink,su,.35),k*.62+ring*.55*step(.01,rr));}}
- float m=smoothstep(-.16,.12,F-x+(fb(vec2(x*2.3,q.y*3.1))-.5)*1.25+(n(vec2(x*40.,q.y*40.))-.5)*.08);vec3 pp=vec3(.975,.948,.895);
- c=mix(pp,c,m)-m*(1.-m)*.34*(vec3(1.)-ink);
- float g=n(gl_FragCoord.xy*.9)*.5+n(gl_FragCoord.xy*vec2(.12,1.1))*.5;c*=1.-.085*g+.03;gl_FragColor=vec4(c,1.);}`;
-
-/** Starts the washes on a canvas. Without a graphics card the same painting is worked out in plain JavaScript. */
+export const LANDS = 8, dark = (i) => i === 1 || i === 3;
+const SEA = .7, PAPER = '248,241,228', pics = []; // SEA: how far down each landscape the water starts
+const land = (i) => { pics[i] ??= Object.assign(new Image(), { src: `art/land-${i}.webp` }); return pics[i].complete && pics[i].naturalWidth ? pics[i] : null; };
+/** Paints a landscape on a canvas. water: share of the height below the shore. clear: 0 is a storm. dawn: 1 is the next landscape. */
 export function wash(cv, now = {}) {
-  const gl = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' }); if (!gl) return plainWash(cv, now);
-  const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; };
-  const p = gl.createProgram(); gl.attachShader(p, make(gl.VERTEX_SHADER, VERT)); gl.attachShader(p, make(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null; gl.useProgram(p);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'a'); const at = gl.getAttribLocation(p, 'a'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-  const tex = (unit, w, h, data, wrap) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, wrap], [gl.TEXTURE_WRAP_T, wrap]]) gl.texParameteri(gl.TEXTURE_2D, k, v); };
-  const r = seeded(7), noise = new Uint8Array(256 * 256 * 4); for (let i = 0; i < noise.length; i++) noise[i] = r() * 256; tex(0, 256, 256, noise, gl.REPEAT);
-  const pal = new Uint8Array(LANDS * 5 * 4); PALETTE.forEach((c, x) => c.forEach((h, y) => { const o = (y * LANDS + x) * 4; pal.set([...rgb(h), 255], o); })); tex(1, LANDS, 5, pal, gl.CLAMP_TO_EDGE);
-  const U = (n) => gl.getUniformLocation(p, n), u = Object.fromEntries(['R', 'T', 'C', 'K', 'F', 'G', 'Z', 'W', 'D', 'N', 'P'].map((n) => [n, U(n)])); gl.uniform1i(u.N, 0); gl.uniform1i(u.P, 1);
-  const S = { cam: 0, clear: 1, front: 99, ground: 0, land: 1.6, water: .3, ...now }, to = {}, drops = []; let raf = 0, last = 0, t = 40, slow = 0, res = .8, dead = false;
+  const x = cv.getContext('2d'), S = { land: 0, clear: 1, water: .5, dawn: 0, ground: 0, focus: .5, ...now }, to = {}, drops = [], r = seeded(11), many = (n) => Array.from({ length: n }, () => [r(), r(), .5 + r()]), blots = many(16), rain = many(60), waves = many(16);
+  let raf = 0, last = 0, t = 0, front = still ? 9 : -.2, dead = false;
+  const soft = (X, Y, R, c, a) => { const g = x.createRadialGradient(X, Y, 0, X, Y, R); g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(.6, `rgba(${c},${a * .85})`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.fillRect(X - R, Y - R, R * 2, R * 2); };
   const draw = (ms) => {
-    if (dead) return; raf = requestAnimationFrame(draw); if (document.hidden) return; const dt = Math.min(.06, (ms - last) / 1000 || .016); last = ms; t += dt; S.frame?.(dt);
-    // Weak phones get a softer picture instead of a slow one.
-    slow = slow * .95 + (dt > .034 ? 1 : 0) * .05; if (slow > .6 && res > .4) { res -= .15; slow = 0; }
+    if (dead) return; raf = requestAnimationFrame(draw); if (document.hidden) return; const dt = Math.min(.06, (ms - last) / 1000 || .016); last = ms; t += still ? 0 : dt; S.frame?.(dt);
     for (const k of Object.keys(to)) { const d = to[k].v - S[k]; S[k] += d * Math.min(1, dt * to[k].s); if (Math.abs(d) < .001) { S[k] = to[k].v; delete to[k]; } }
-    const w = Math.round(cv.clientWidth * res), h = Math.round(cv.clientHeight * res); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
-    gl.uniform2f(u.R, w, h); gl.uniform1f(u.T, t); gl.uniform1f(u.C, S.cam); gl.uniform1f(u.K, S.clear); gl.uniform1f(u.F, S.front); gl.uniform1f(u.G, S.ground); gl.uniform1f(u.Z, S.land); gl.uniform1f(u.W, S.water);
-    const D = new Float32Array(32); for (let i = drops.length - 1; i >= 0; i--) { drops[i][2] += dt; if (drops[i][2] > 9) drops.splice(i, 1); } drops.slice(-8).forEach((d, i) => D.set(d, i * 4)); gl.uniform4fv(u.D, D); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (still && t > 40.2 && !Object.keys(to).length && !S.frame) { cancelAnimationFrame(raf); raf = 0; }
+    const w = Math.round(cv.clientWidth), h = Math.round(cv.clientHeight); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    x.fillStyle = `rgb(${PAPER})`; x.fillRect(0, 0, w, h); const shore = (1 - S.water) * h, H = Math.max(shore / SEA, w / 1.6, S.ground ? 0 : (h - shore) / (1 - SEA)), W = H * 1.6, X0 = (w - W) * S.focus, a = land(S.land), b = S.dawn > 0 && land((S.land + 1) % LANDS);
+    if (!a) return; if (front < 2) front += dt * 1.1;
+    x.drawImage(a, X0, shore - SEA * H, W, H); if (b) { x.globalAlpha = S.dawn; x.drawImage(b, X0, shore - SEA * H, W, H); x.globalAlpha = 1; }
+    x.lineCap = 'round'; for (const [p, q, v] of waves) { const len = w * .07 * v, Y = shore + 8 + q * q * (h - shore) * .8, X = ((p + t * .008 * v) % 1.2 - .1) * w; x.strokeStyle = `rgba(255,253,244,${.2 + .16 * Math.sin(t * .8 + p * 40)})`; x.lineWidth = 1 + q * 3; x.beginPath(); x.moveTo(X, Y); x.quadraticCurveTo(X + len / 2, Y - 2, X + len, Y); x.stroke(); }
+    if (S.clear < 1) { const k = 1 - S.clear; x.globalCompositeOperation = 'multiply'; x.fillStyle = `rgba(118,126,166,${k * .92})`; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over'; x.strokeStyle = `rgba(230,236,255,${k * .26})`; x.lineWidth = 1.4; x.beginPath(); for (const [p, q, v] of rain) { const Y = ((q + t * v * 1.5) % 1.15 - .1) * h, X = p * w * 1.15 - Y * .12; x.moveTo(X, Y); x.lineTo(X - h * .011, Y + h * .085); } x.stroke(); }
+    if (S.ground) { const y0 = shore + h * .025, g = x.createLinearGradient(0, y0, 0, y0 + h * .1); g.addColorStop(0, 'rgba(251,246,234,0)'); g.addColorStop(1, 'rgba(251,246,234,1)'); x.fillStyle = g; x.fillRect(0, y0, w, h - y0); }
+    for (let i = drops.length - 1; i >= 0; i--) { const d = drops[i]; d[2] += dt; if (d[2] > 6) { drops.splice(i, 1); continue; } const R = h * .17 * (1 - Math.exp(-d[2] * 1.5)) * d[3] + 1, k = Math.exp(-d[2] * .55), g = x.createRadialGradient(d[0], d[1], R * .1, d[0], d[1], R); g.addColorStop(0, `rgba(74,58,96,${k * .3})`); g.addColorStop(.82, `rgba(74,58,96,${k * .38})`); g.addColorStop(.93, `rgba(74,58,96,${k * .55})`); g.addColorStop(1, 'rgba(74,58,96,0)'); x.fillStyle = g; x.beginPath(); for (let j = 0; j <= 40; j++) { const an = j / 40 * 6.283, q = R * (.86 + .14 * Math.sin(an * 3 + d[0]) * Math.sin(an * 5 + d[1])); x.lineTo(d[0] + Math.cos(an) * q, d[1] + Math.sin(an) * q); } x.fill(); }
+    if (front < 1.4) { const F = front * w; x.fillStyle = `rgb(${PAPER})`; x.fillRect(F + h * .1, 0, w, h); for (const [p, q, v] of blots) soft(F + p * h * .3, q * h, h * .2 * v, PAPER, 1); }
   };
   raf = requestAnimationFrame(draw);
-  return { S, set(o) { Object.assign(S, o); if (!raf && !dead) raf = requestAnimationFrame(draw); }, ease(k, v, s = 1.2) { if (still) this.set({ [k]: v }); else to[k] = { v, s }; }, drop(px, py, size = 1) { if (still) return; const b = cv.getBoundingClientRect(); drops.push([S.cam + (px - b.left) / b.height, 1 - (py - b.top) / b.height, 0, size]); if (drops.length > 8) drops.shift(); }, stop() { dead = true; cancelAnimationFrame(raf); gl.getExtension('WEBGL_lose_context')?.loseContext(); } };
-}
-
-// ---------- the same painting without a graphics card ----------
-const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), smooth = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); }, mix = (a, b, t) => a + (b - a) * t;
-let table = null;
-const nz = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); const p = (a, b) => table[((b & 255) << 8) | (a & 255)]; return mix(mix(p(i, j), p(i + 1, j), f), mix(p(i, j + 1), p(i + 1, j + 1), f), g); };
-const fb = (x, y) => { let a = .5, s = 0; for (let i = 0; i < 4; i++) { s += a * nz(x, y); x = x * 2.03 + 17.7; y = y * 2.03 + 17.7; a *= .5; } return s / .94; };
-/** Paints one landscape a few rows at a time, so the page never freezes. Slightly wider than the land, so neighbours blend. */
-function tile(land, Z, H) {
-  if (!table) { const r = seeded(7); table = Float32Array.from({ length: 65536 }, () => r()); }
-  const over = .02, w = Math.ceil((Z + over * 2) * H), cv = document.createElement('canvas'); cv.width = w; cv.height = H; const x2 = cv.getContext('2d'), row = x2.createImageData(w, 1), pal = PALETTE.map((c) => c.map((h) => rgb(h).map((v) => v / 255))), W = .3; let py = 0;
-  const at = (x, k, c) => { const q = clamp(x / Z - .5, 0, LANDS - 1), i = Math.min(LANDS - 2, Math.floor(q)), t = q - i; return mix(pal[i][k][c], pal[i + 1][k][c], t); };
-  return { cv, over, done: false, step(ms) {
-    const until = performance.now() + ms; while (py < H && performance.now() < until) {
-      const uy = 1 - (py + .5) / H; for (let px = 0; px < w; px++) {
-        const x = land * Z - over + px / H, bl = fb(x * 5, uy * 5), y = uy + (bl - .5) * .016, cl = fb(x * 1.1, y * 3.2), C = [0, 1, 2], lo = C.map((c) => at(x, 1, c)), ink = C.map((c) => at(x, 2, c)), su = C.map((c) => at(x, 4, c)), k = smooth(.42, 1.08, y + (cl - .5) * .55); let c = C.map((i) => mix(lo[i], at(x, 0, i), k));
-        const sx = (Math.floor(x / Z) + .7) * Z, d = Math.hypot(x - sx, y - .76) - .082 + (fb(x * 13, uy * 13) - .5) * .016, halo = Math.exp(-Math.max(d, 0) * 13) * .27, disc = smooth(.005, -.004, d) * (.86 + .14 * cl), rim = 1 - .16 * Math.exp(-Math.abs(d) * 110); c = c.map((v, i) => mix(mix(v, su[i], halo), su[i] * rim, disc));
-        if (y > W) for (let i = 0; i < 4; i++) { const f = i / 3, qx = x * mix(.75, 1, f) + i * 13.7, r = 1 - Math.abs(2 * fb(qx * mix(1.05, 1.9, f), i * 7) - 1), h = W + mix(.13, -.01, f) + r ** 2.2 * mix(.44, .17, f) - .06, dd = h - y; if (dd <= 0) continue;
-          const tx = fb(qx * 7 + y * 5, y * 24), a = (.24 + .52 * f) * Math.exp(-dd * mix(4.5, 8, f)) * (.55 + .95 * tx), st = smooth(.56, .7, fb(qx * 26 - dd * 34, dd * 7 + i)) * Math.exp(-dd * 7.5) * (.2 + .34 * f), ed = Math.exp(-dd * 120) * (.18 + .4 * nz(qx * 30, 3)), m = clamp(a + st + ed, 0, .94) * smooth(0, .005, dd), g = mix(1.35, .82, f); c = c.map((v, j) => mix(v, ink[j] * g, m)); }
-        const mist = smooth(.12, 0, Math.abs(y - W - .012 + (cl - .5) * .05)) * .72; c = c.map((v, i) => mix(v, mix(lo[i], 1, .35), mist));
-        if (y < W) { const q = W - y, l = fb(x * 2.4 + 2, q * 78), wk = smooth(0, .13, q + (cl - .5) * .06), s1 = smooth(.62, .72, l) * .3 * smooth(0, .05, q), s2 = smooth(.36, .28, l) * .55, gl = smooth(.1, 0, Math.abs(x - sx + (l - .5) * .16)) * smooth(.45, .62, l) * Math.exp(-q * 5) * .75; c = C.map((i) => mix(mix(mix(mix(lo[i], at(x, 3, i), wk), ink[i], s1), 1, s2), su[i], gl)); }
-        const gr = 1.03 - .085 * (nz(px * 1.7, py * 1.7) * .5 + nz(px * .22, py * 2) * .5), o = px * 4; for (let i = 0; i < 3; i++) row.data[o + i] = c[i] * gr * 255; row.data[o + 3] = 255;
-      } x2.putImageData(row, 0, py); py += 1; } this.done = py >= H; return this.done; } };
-}
-const kept = new Map();
-function plainWash(cv, now) {
-  const x = cv.getContext('2d'); if (!x) return null; const S = { cam: 0, clear: 1, front: 99, ground: 0, land: 1.6, water: .3, ...now }, to = {}, drops = [], r = seeded(11), blots = Array.from({ length: 15 }, () => [r(), r(), .5 + r()]), rain = Array.from({ length: 60 }, () => [r(), r(), .6 + r() * .8]); let raf = 0, last = 0, t = 0, dead = false;
-  const draw = (ms) => {
-    if (dead) return; raf = requestAnimationFrame(draw); if (document.hidden) return; const dt = Math.min(.06, (ms - last) / 1000 || .016); last = ms; t += dt; S.frame?.(dt);
-    for (const k of Object.keys(to)) { const d = to[k].v - S[k]; S[k] += d * Math.min(1, dt * to[k].s); if (Math.abs(d) < .001) { S[k] = to[k].v; delete to[k]; } }
-    const w = Math.round(cv.clientWidth), h = Math.round(cv.clientHeight); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } const Z = Math.round(S.land * 20) / 20, H = 300, lift = (S.water - .3) * h;
-    x.fillStyle = '#f8f1e4'; x.fillRect(0, 0, w, h); let busy = false;
-    for (let i = Math.max(0, Math.floor(S.cam / S.land)); i < LANDS && i * S.land < S.cam + w / h; i++) { const key = `${i}:${Z}`; if (!kept.has(key)) { if (kept.size > 9) kept.delete(kept.keys().next().value); kept.set(key, tile(i, Z, H)); } const q = kept.get(key); if (!q.done && !busy) { busy = true; q.step(still ? 400 : 12); } const X = (i * S.land - S.cam) * h, ww = S.land * h * (1 + q.over * 2 / Z), dx = X - S.land * h * q.over / Z; if (lift > 0) x.drawImage(q.cv, 0, 0, q.cv.width, 2, dx, 0, ww, h); x.drawImage(q.cv, dx, -lift, ww, h); }
-    if (S.clear < 1) { const a = 1 - S.clear; x.globalCompositeOperation = 'multiply'; x.fillStyle = `rgba(118,126,166,${a * .92})`; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over'; x.strokeStyle = `rgba(230,236,255,${a * .26})`; x.lineWidth = 1.4; x.beginPath(); for (const [a0, b0, v] of rain) { const Y = ((b0 + (still ? 0 : t * v * 1.5)) % 1.15 - .1) * h, X = a0 * w * 1.15 - Y * .12; x.moveTo(X, Y); x.lineTo(X - h * .011, Y + h * .085); } x.stroke(); }
-    if (S.ground) { const y0 = (1 - S.water + .025) * h, g = x.createLinearGradient(0, y0, 0, y0 + h * .1); g.addColorStop(0, 'rgba(251,246,234,0)'); g.addColorStop(1, 'rgba(251,246,234,1)'); x.fillStyle = g; x.fillRect(0, y0, w, h - y0); }
-    for (let i = drops.length - 1; i >= 0; i--) { const d = drops[i]; d[2] += dt; if (d[2] > 6) { drops.splice(i, 1); continue; } const R = h * .17 * (1 - Math.exp(-d[2] * 1.5)) * d[3] + 1, X = (d[0] - S.cam) * h, Y = (1 - d[1]) * h, a = Math.exp(-d[2] * .55), g = x.createRadialGradient(X, Y, R * .1, X, Y, R); g.addColorStop(0, `rgba(74,58,96,${a * .3})`); g.addColorStop(.82, `rgba(74,58,96,${a * .38})`); g.addColorStop(.93, `rgba(74,58,96,${a * .55})`); g.addColorStop(1, 'rgba(74,58,96,0)'); x.fillStyle = g; x.beginPath(); for (let k = 0; k <= 40; k++) { const an = k / 40 * 6.283, rr = R * (.86 + .14 * Math.sin(an * 3 + d[0] * 9) * Math.sin(an * 5 + d[1] * 7)); x.lineTo(X + Math.cos(an) * rr, Y + Math.sin(an) * rr); } x.fill(); }
-    const F = (S.front - S.cam) * h; if (F < w + h * .4) { x.fillStyle = '#f8f1e4'; x.fillRect(Math.max(0, F + h * .1), 0, w, h); for (const [a0, b0, z] of blots) { const X = F + (a0 - .2) * h * .3, Y = b0 * h, R = h * .2 * z, g = x.createRadialGradient(X, Y, 0, X, Y, R); g.addColorStop(0, 'rgba(248,241,228,1)'); g.addColorStop(.6, 'rgba(248,241,228,.85)'); g.addColorStop(1, 'rgba(248,241,228,0)'); x.fillStyle = g; x.fillRect(X - R, Y - R, R * 2, R * 2); } }
-  };
-  raf = requestAnimationFrame(draw);
-  return { S, plain: true, set(o) { Object.assign(S, o); }, ease(k, v, s = 1.2) { if (still) S[k] = v; else to[k] = { v, s }; }, drop(px, py, size = 1) { if (still) return; const b = cv.getBoundingClientRect(); drops.push([S.cam + (px - b.left) / b.height, 1 - (py - b.top) / b.height, 0, size]); if (drops.length > 8) drops.shift(); }, stop() { dead = true; cancelAnimationFrame(raf); } };
+  return { S, ease(k, v, s = 1.2) { if (still) S[k] = v; else to[k] = { v, s }; }, drop(px, py, size = 1) { if (still) return; const b = cv.getBoundingClientRect(); drops.push([px - b.left, py - b.top, 0, size]); if (drops.length > 8) drops.shift(); }, stop() { dead = true; cancelAnimationFrame(raf); } };
 }
 
 // ---------- the brush ----------

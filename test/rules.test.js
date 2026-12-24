@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { MOVES, wording } from '../lib/moves.js';
 import { STORIES } from '../lib/stories.js';
 import { detect, guard, pickQuote, redact, needsPause, sentences, suggestMoves } from '../lib/engine.js';
-import { choices } from '../lib/core.js';
+
 
 test('every built-in question passes the guard', () => { for (const m of MOVES) for (let v = 0; v < 4; v++) assert.equal(guard(wording(m.id, v)), null, wording(m.id, v)); });
 test('six stories cover six different habits', () => assert.equal(new Set(STORIES.map((s) => s.habit)).size, 6));
@@ -16,7 +16,6 @@ for (const s of STORIES) test(`story: ${s.title}`, () => {
   assert.match(guard(s.advice), /advice/); assert.notEqual(s.miss.habit, s.habit); assert.ok(s.line && s.miss.reply); assert.equal(guard(wording(s.miss.habit), { note: s.note }), null);
   assert.ok(pickQuote(s.draft, s.habit, []));
   assert.ok(s.answer.split(' ').length >= 6 && !needsPause(s.draft, s.answer));
-  assert.ok(choices(s.habit).some((c) => c.id === s.habit) && choices(s.habit).length === 3);
 });
 test('the guard says why', () => {
   assert.match(guard('You should talk first.'), /advice/); assert.match(guard('Have you considered asking?'), /advice/);

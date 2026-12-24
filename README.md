@@ -13,8 +13,8 @@ npm test
 node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 ```
 
-- **Play:** you are the coach for six invented friends. You can't talk to them. You pick what Pip carries, see what it does to the knot above their head, then guess which answer came a week later.
-- **With a friend:** two people get a private link each. Without the server, both sides share one device.
+- **Start:** two names make two private links. The coach picks one question. The friend writes something the coach never sees, answers Pip, and chooses whether to share the answer. Without the server, one person can try both sides.
+- **Examples:** six invented friends to practise on.
 - **Why it works:** the papers behind each choice, and what they do not show.
 
 ## Where things are
@@ -27,8 +27,9 @@ node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 - `lib/hindi.js` the thinker's side in Hindi
 - `lib/core.js` two people on two devices. The `view` function is the wall between them
 - `lib/stories.js`, `lib/papers.js` the six friends and the research
-- `public/ink.js` the painting: a WebGL shader for the washes, mist, rain and bleeding ink, and a brush that paints the plants stroke by stroke
-- `public/scroll.js` the handscroll on the home page, and `public/thread.js` the red thread and its knots
+- `public/ink.js` the painting on screen: a finished ink landscape with water, rain and ink drops moving on it, and a brush that paints the plants stroke by stroke
+- `art/landscape.js` paints the eight landscapes pixel by pixel. `python3 art/landscape.py` saves them (needs Playwright)
+- `public/thread.js` the knot in the examples
 - `art/` the animals, Pip and the lotuses, drawn in code. `python3 art/render.py` repaints them (needs Playwright). It also makes older backgrounds that the site no longer uses
 - `public/fx.js` petals, fireflies, ripples and sound
 - `test/` runs every story through the real rules, and checks what must not cross between two people
