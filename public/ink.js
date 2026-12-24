@@ -41,9 +41,9 @@ void main(){
  c=mix(pp,c,m)-m*(1.-m)*.34*(vec3(1.)-ink);
  float g=n(gl_FragCoord.xy*.9)*.5+n(gl_FragCoord.xy*vec2(.12,1.1))*.5;c*=1.-.085*g+.03;gl_FragColor=vec4(c,1.);}`;
 
-/** Starts the washes on a canvas. Returns null when the browser can't, so the page can fall back to pictures. */
+/** Starts the washes on a canvas. Without a graphics card the same painting is worked out in plain JavaScript. */
 export function wash(cv, now = {}) {
-  const gl = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' }); if (!gl) return null;
+  const gl = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' }); if (!gl) return plainWash(cv, now);
   const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; };
   const p = gl.createProgram(); gl.attachShader(p, make(gl.VERTEX_SHADER, VERT)); gl.attachShader(p, make(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null; gl.useProgram(p);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'a'); const at = gl.getAttribLocation(p, 'a'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
@@ -64,6 +64,46 @@ export function wash(cv, now = {}) {
   };
   raf = requestAnimationFrame(draw);
   return { S, set(o) { Object.assign(S, o); if (!raf && !dead) raf = requestAnimationFrame(draw); }, ease(k, v, s = 1.2) { if (still) this.set({ [k]: v }); else to[k] = { v, s }; }, drop(px, py, size = 1) { if (still) return; const b = cv.getBoundingClientRect(); drops.push([S.cam + (px - b.left) / b.height, 1 - (py - b.top) / b.height, 0, size]); if (drops.length > 8) drops.shift(); }, stop() { dead = true; cancelAnimationFrame(raf); gl.getExtension('WEBGL_lose_context')?.loseContext(); } };
+}
+
+// ---------- the same painting without a graphics card ----------
+const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), smooth = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); }, mix = (a, b, t) => a + (b - a) * t;
+let table = null;
+const nz = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); const p = (a, b) => table[((b & 255) << 8) | (a & 255)]; return mix(mix(p(i, j), p(i + 1, j), f), mix(p(i, j + 1), p(i + 1, j + 1), f), g); };
+const fb = (x, y) => { let a = .5, s = 0; for (let i = 0; i < 4; i++) { s += a * nz(x, y); x = x * 2.03 + 17.7; y = y * 2.03 + 17.7; a *= .5; } return s / .94; };
+/** Paints one landscape a few rows at a time, so the page never freezes. Slightly wider than the land, so neighbours blend. */
+function tile(land, Z, H) {
+  if (!table) { const r = seeded(7); table = Float32Array.from({ length: 65536 }, () => r()); }
+  const over = .02, w = Math.ceil((Z + over * 2) * H), cv = document.createElement('canvas'); cv.width = w; cv.height = H; const x2 = cv.getContext('2d'), row = x2.createImageData(w, 1), pal = PALETTE.map((c) => c.map((h) => rgb(h).map((v) => v / 255))), W = .3; let py = 0;
+  const at = (x, k, c) => { const q = clamp(x / Z - .5, 0, LANDS - 1), i = Math.min(LANDS - 2, Math.floor(q)), t = q - i; return mix(pal[i][k][c], pal[i + 1][k][c], t); };
+  return { cv, over, done: false, step(ms) {
+    const until = performance.now() + ms; while (py < H && performance.now() < until) {
+      const uy = 1 - (py + .5) / H; for (let px = 0; px < w; px++) {
+        const x = land * Z - over + px / H, bl = fb(x * 5, uy * 5), y = uy + (bl - .5) * .016, cl = fb(x * 1.1, y * 3.2), C = [0, 1, 2], lo = C.map((c) => at(x, 1, c)), ink = C.map((c) => at(x, 2, c)), su = C.map((c) => at(x, 4, c)), k = smooth(.42, 1.08, y + (cl - .5) * .55); let c = C.map((i) => mix(lo[i], at(x, 0, i), k));
+        const sx = (Math.floor(x / Z) + .7) * Z, d = Math.hypot(x - sx, y - .76) - .082 + (fb(x * 13, uy * 13) - .5) * .016, halo = Math.exp(-Math.max(d, 0) * 13) * .27, disc = smooth(.005, -.004, d) * (.86 + .14 * cl), rim = 1 - .16 * Math.exp(-Math.abs(d) * 110); c = c.map((v, i) => mix(mix(v, su[i], halo), su[i] * rim, disc));
+        if (y > W) for (let i = 0; i < 4; i++) { const f = i / 3, qx = x * mix(.75, 1, f) + i * 13.7, r = 1 - Math.abs(2 * fb(qx * mix(1.05, 1.9, f), i * 7) - 1), h = W + mix(.13, -.01, f) + r ** 2.2 * mix(.44, .17, f) - .06, dd = h - y; if (dd <= 0) continue;
+          const tx = fb(qx * 7 + y * 5, y * 24), a = (.24 + .52 * f) * Math.exp(-dd * mix(4.5, 8, f)) * (.55 + .95 * tx), st = smooth(.56, .7, fb(qx * 26 - dd * 34, dd * 7 + i)) * Math.exp(-dd * 7.5) * (.2 + .34 * f), ed = Math.exp(-dd * 120) * (.18 + .4 * nz(qx * 30, 3)), m = clamp(a + st + ed, 0, .94) * smooth(0, .005, dd), g = mix(1.35, .82, f); c = c.map((v, j) => mix(v, ink[j] * g, m)); }
+        const mist = smooth(.12, 0, Math.abs(y - W - .012 + (cl - .5) * .05)) * .72; c = c.map((v, i) => mix(v, mix(lo[i], 1, .35), mist));
+        if (y < W) { const q = W - y, l = fb(x * 2.4 + 2, q * 78), wk = smooth(0, .13, q + (cl - .5) * .06), s1 = smooth(.62, .72, l) * .3 * smooth(0, .05, q), s2 = smooth(.36, .28, l) * .55, gl = smooth(.1, 0, Math.abs(x - sx + (l - .5) * .16)) * smooth(.45, .62, l) * Math.exp(-q * 5) * .75; c = C.map((i) => mix(mix(mix(mix(lo[i], at(x, 3, i), wk), ink[i], s1), 1, s2), su[i], gl)); }
+        const gr = 1.03 - .085 * (nz(px * 1.7, py * 1.7) * .5 + nz(px * .22, py * 2) * .5), o = px * 4; for (let i = 0; i < 3; i++) row.data[o + i] = c[i] * gr * 255; row.data[o + 3] = 255;
+      } x2.putImageData(row, 0, py); py += 1; } this.done = py >= H; return this.done; } };
+}
+const kept = new Map();
+function plainWash(cv, now) {
+  const x = cv.getContext('2d'); if (!x) return null; const S = { cam: 0, clear: 1, front: 99, ground: 0, land: 1.6, water: .3, ...now }, to = {}, drops = [], r = seeded(11), blots = Array.from({ length: 15 }, () => [r(), r(), .5 + r()]), rain = Array.from({ length: 60 }, () => [r(), r(), .6 + r() * .8]); let raf = 0, last = 0, t = 0, dead = false;
+  const draw = (ms) => {
+    if (dead) return; raf = requestAnimationFrame(draw); if (document.hidden) return; const dt = Math.min(.06, (ms - last) / 1000 || .016); last = ms; t += dt; S.frame?.(dt);
+    for (const k of Object.keys(to)) { const d = to[k].v - S[k]; S[k] += d * Math.min(1, dt * to[k].s); if (Math.abs(d) < .001) { S[k] = to[k].v; delete to[k]; } }
+    const w = Math.round(cv.clientWidth), h = Math.round(cv.clientHeight); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } const Z = Math.round(S.land * 20) / 20, H = 300, lift = (S.water - .3) * h;
+    x.fillStyle = '#f8f1e4'; x.fillRect(0, 0, w, h); let busy = false;
+    for (let i = Math.max(0, Math.floor(S.cam / S.land)); i < LANDS && i * S.land < S.cam + w / h; i++) { const key = `${i}:${Z}`; if (!kept.has(key)) { if (kept.size > 9) kept.delete(kept.keys().next().value); kept.set(key, tile(i, Z, H)); } const q = kept.get(key); if (!q.done && !busy) { busy = true; q.step(still ? 400 : 12); } const X = (i * S.land - S.cam) * h, ww = S.land * h * (1 + q.over * 2 / Z), dx = X - S.land * h * q.over / Z; if (lift > 0) x.drawImage(q.cv, 0, 0, q.cv.width, 2, dx, 0, ww, h); x.drawImage(q.cv, dx, -lift, ww, h); }
+    if (S.clear < 1) { const a = 1 - S.clear; x.globalCompositeOperation = 'multiply'; x.fillStyle = `rgba(118,126,166,${a * .92})`; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over'; x.strokeStyle = `rgba(230,236,255,${a * .26})`; x.lineWidth = 1.4; x.beginPath(); for (const [a0, b0, v] of rain) { const Y = ((b0 + (still ? 0 : t * v * 1.5)) % 1.15 - .1) * h, X = a0 * w * 1.15 - Y * .12; x.moveTo(X, Y); x.lineTo(X - h * .011, Y + h * .085); } x.stroke(); }
+    if (S.ground) { const y0 = (1 - S.water + .025) * h, g = x.createLinearGradient(0, y0, 0, y0 + h * .1); g.addColorStop(0, 'rgba(251,246,234,0)'); g.addColorStop(1, 'rgba(251,246,234,1)'); x.fillStyle = g; x.fillRect(0, y0, w, h - y0); }
+    for (let i = drops.length - 1; i >= 0; i--) { const d = drops[i]; d[2] += dt; if (d[2] > 6) { drops.splice(i, 1); continue; } const R = h * .17 * (1 - Math.exp(-d[2] * 1.5)) * d[3] + 1, X = (d[0] - S.cam) * h, Y = (1 - d[1]) * h, a = Math.exp(-d[2] * .55), g = x.createRadialGradient(X, Y, R * .1, X, Y, R); g.addColorStop(0, `rgba(74,58,96,${a * .3})`); g.addColorStop(.82, `rgba(74,58,96,${a * .38})`); g.addColorStop(.93, `rgba(74,58,96,${a * .55})`); g.addColorStop(1, 'rgba(74,58,96,0)'); x.fillStyle = g; x.beginPath(); for (let k = 0; k <= 40; k++) { const an = k / 40 * 6.283, rr = R * (.86 + .14 * Math.sin(an * 3 + d[0] * 9) * Math.sin(an * 5 + d[1] * 7)); x.lineTo(X + Math.cos(an) * rr, Y + Math.sin(an) * rr); } x.fill(); }
+    const F = (S.front - S.cam) * h; if (F < w + h * .4) { x.fillStyle = '#f8f1e4'; x.fillRect(Math.max(0, F + h * .1), 0, w, h); for (const [a0, b0, z] of blots) { const X = F + (a0 - .2) * h * .3, Y = b0 * h, R = h * .2 * z, g = x.createRadialGradient(X, Y, 0, X, Y, R); g.addColorStop(0, 'rgba(248,241,228,1)'); g.addColorStop(.6, 'rgba(248,241,228,.85)'); g.addColorStop(1, 'rgba(248,241,228,0)'); x.fillStyle = g; x.fillRect(X - R, Y - R, R * 2, R * 2); } }
+  };
+  raf = requestAnimationFrame(draw);
+  return { S, plain: true, set(o) { Object.assign(S, o); }, ease(k, v, s = 1.2) { if (still) S[k] = v; else to[k] = { v, s }; }, drop(px, py, size = 1) { if (still) return; const b = cv.getBoundingClientRect(); drops.push([S.cam + (px - b.left) / b.height, 1 - (py - b.top) / b.height, 0, size]); if (drops.length > 8) drops.shift(); }, stop() { dead = true; cancelAnimationFrame(raf); } };
 }
 
 // ---------- the brush ----------
