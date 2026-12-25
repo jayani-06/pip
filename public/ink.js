@@ -32,16 +32,17 @@ const SHAPES = [['p', .51], ['t', .815], ['l', 1.85]], held = {};
 /** The painted plants (or bridge) of landscape i. They grow in from both banks. Call step(dt) until it returns true. */
 export function plants(i, w, h) {
   const near = SHAPES.reduce((a, b) => Math.abs(Math.log(b[1] * h / w)) < Math.abs(Math.log(a[1] * h / w)) ? b : a)[0], src = `art/grow-${i}-${near}.webp?v=2`, pic = held[src] ??= Object.assign(new Image(), { src });
-  const cv = document.createElement('canvas'), d = Math.min(devicePixelRatio || 1, 1.6), W = cv.width = Math.round(w * d), H = cv.height = Math.round(h * d), x = cv.getContext('2d'), r = seeded(i + 5), far = Math.hypot(W * .5, H) * 1.12, LAST = 2.6; let t = 0, done = false, fit = null;
+  const cv = document.createElement('canvas'), d = Math.min(devicePixelRatio || 1, 1.6), W = cv.width = Math.round(w * d), H = cv.height = Math.round(h * d), x = cv.getContext('2d'), r = seeded(i + 5), far = Math.hypot(W * .5, H) * 1.12, LAST = 2.6; let t = 0, done = false, fit = null; const mask = document.createElement('canvas'), z8 = 1 / 8, y8 = mask.getContext('2d'); mask.width = Math.ceil(W * z8); mask.height = Math.ceil(H * z8); // the wet patches are soft, so a small copy is enough
   // On a very wide screen the two banks move apart instead of stretching.
   const fitted = () => { const f = document.createElement('canvas'), y = f.getContext('2d'), m = pic.naturalWidth / 2, n = pic.naturalHeight, half = Math.min(W, H * m * 2 / n * 1.6) / 2; f.width = W; f.height = H; y.drawImage(pic, 0, 0, m, n, 0, 0, half, H); y.drawImage(pic, m, 0, m, n, W - half, 0, half, H); return f; };
   cv.style.cssText = `width:${w}px;height:${h}px`; if (i !== 6) cv.className = 'sway'; // a bridge does not move in the wind
   const spots = Array.from({ length: 90 }, () => { const side = r() < .5 ? 0 : 1, a = r() * 1.57, k = Math.sqrt(r()); return [side ? W - Math.cos(a) * k * far : Math.cos(a) * k * far, H - Math.sin(a) * k * far, k, .11 + r() * .09]; });
   return { cv, step(dt) {
-    if (done) return true; if (!pic.complete || !pic.naturalWidth) return false; t += still ? LAST : Math.min(dt, .05);
+    if (done) return true; if (!pic.complete || !pic.naturalWidth) return false; t += still ? LAST : Math.min(dt, .5);
     x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, W, H); done = t >= LAST;
     if (!done) { // wet patches spread outward from each bank, and the picture shows where they have reached
-      for (const [X, Y, k, z] of spots) { const g = Math.max(0, Math.min(1, (t - k * 1.7) / .8)), R = far * z * 1.5 * (1 - (1 - g) ** 2); if (R < 1) continue; const c = x.createRadialGradient(X, Y, 0, X, Y, R); c.addColorStop(0, 'rgba(0,0,0,1)'); c.addColorStop(.6, 'rgba(0,0,0,.9)'); c.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = c; x.fillRect(X - R, Y - R, R * 2, R * 2); }
-      const e = Math.max(0, (t - 1.9) / .7); if (e) { x.fillStyle = `rgba(0,0,0,${e})`; x.fillRect(0, 0, W, H); } x.globalCompositeOperation = 'source-in'; }
+      y8.setTransform(z8, 0, 0, z8, 0, 0); y8.clearRect(0, 0, W, H);
+      for (const [X, Y, k, z] of spots) { const g = Math.max(0, Math.min(1, (t - k * 1.7) / .8)), R = far * z * 1.5 * (1 - (1 - g) ** 2); if (R < 1) continue; const c = y8.createRadialGradient(X, Y, 0, X, Y, R); c.addColorStop(0, 'rgba(0,0,0,1)'); c.addColorStop(.6, 'rgba(0,0,0,.9)'); c.addColorStop(1, 'rgba(0,0,0,0)'); y8.fillStyle = c; y8.fillRect(X - R, Y - R, R * 2, R * 2); }
+      const e = Math.max(0, (t - 1.9) / .7); if (e) { y8.fillStyle = `rgba(0,0,0,${e})`; y8.fillRect(0, 0, W, H); } x.drawImage(mask, 0, 0, W, H); x.globalCompositeOperation = 'source-in'; }
     x.drawImage(fit ??= fitted(), 0, 0); return done; } };
 }
