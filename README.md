@@ -26,6 +26,11 @@ I've tried Pip with real pairs, but that isn't a study. The tests show that the 
 
 Designed and directed by Pu Jayani for the Wysa product internship, Problem 1.
 
+**Who did what**
+
+- **Pu Jayani:** the idea, the product decisions, the art direction, and trying Pip with real pairs.
+- **Claude (AI):** helped write the code, closed the gaps, fixed the errors and made the commits. It also helped make the art in Kleki, to Jayani's direction.
+
 The coaching uses no AI. One small open model looks for worrying words, for safety only.
 
 ## The art
