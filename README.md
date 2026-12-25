@@ -20,7 +20,7 @@
 
 ## What this doesn't show
 
-Nobody has tested Pip with real pairs yet. The tests show that the rules hold, not that they help anyone. It isn't therapy, and clinicians should design the safety part before real use. More under [Known limits](#known-limits).
+I've tried Pip with real pairs, but that isn't a study. The tests show that the rules hold, not that they help anyone. It isn't therapy, and clinicians should design the safety part before real use. More under [Known limits](#known-limits).
 
 ## How it was made
 
@@ -83,11 +83,11 @@ node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 - **Safety:** phrases (`lib/care.js`) stop a session when the sign is clear. The small model can only make Pip ask. On 35 new messages, both together caught 9 of 10 worrying ones and also asked on 3 of 25 ordinary ones. It asks at most once a round. It still misses some, so a "Not okay right now?" button and the helpline are on every writing screen. If someone has felt low for two weeks or more, or comes in low three times running, Pip suggests a doctor or counsellor and asks plainly about thoughts of not wanting to live. That screen follows published evidence that asking doesn't raise such thoughts, but no clinician has reviewed it. Clinicians should design the real thing.
 - Claude wrote the training examples (`train/examples/`) and the test sentences, so these numbers are a rough guide, not a study.
 - The model reads English only. Hindi and Tamil rely on phrases.
-- **Not tested on people:** the scores in `lib/nest.js`, the three visits per card and the path switching are sensible guesses. No real pair has used this version.
+- **Not measured:** the scores in `lib/nest.js`, the three visits per card and the path switching are sensible guesses. Trying Pip with a few pairs can't show whether they're right.
 - **18 and over:** each person is asked once. Pip can't check the answer.
 - **Links:** each opens once and gives that device its own key, in a cookie the page can't read (`lib/door.js`). `test/door.test.js` tries the ways in: a reused link, a copied address, the coach opening the friend's link, a race, an expired device link, a guessed PIN. The database record is scrambled, and unlocking it takes a key from someone's device. It can't stop someone holding an unlocked phone, or someone who opens an invitation before the right person does. Pip's server still reads words while it handles them, so this isn't end-to-end encryption. No security specialist has reviewed it.
 - Hindi covers the thinker's side only, and a Hindi speaker hasn't checked it yet.
-- Nobody has tested Pip with real pairs yet.
+- Pip has been tried with real pairs, but nobody has measured whether it helps.
 
 ## Two devices on Vercel
 
