@@ -48,7 +48,7 @@ const stopPaint = () => { paint?.stop(); paint = null; plants = null; };
 function setStage(kind, land, storm = false) {
   stopPaint(); app.innerHTML = stage(kind); const st = $('#stage'), air = $('.air'), cv = $('#stage .wash');
   paint = wash(cv, { land, clear: storm ? 0 : 1, ground: 1, focus: .5 });
-  const grow = () => { const w = air.clientWidth, h = air.clientHeight; plants = plant(land, w, h); $('.plants').replaceChildren(plants.cv); }; grow();
+  const grow = () => { const w = air.clientWidth, h = Math.max(air.clientHeight, innerHeight - 58); plants = plant(land, w, h); $('.plants').replaceChildren(plants.cv); }; grow();
   let W = st.clientWidth; paint.S.frame = (dt) => { if (st.clientWidth !== W) { W = st.clientWidth; grow(); } if (paint) paint.S.water += (1 - air.clientHeight * .74 / st.clientHeight - paint.S.water) * Math.min(1, dt * 6); plants?.step(dt); };
   startFx($('#fx'), [1, 3].includes(land) ? 'night' : 'day');
 }
