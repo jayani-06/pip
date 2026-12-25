@@ -28,8 +28,8 @@ Designed and directed by Pu Jayani for the Wysa product internship, Problem 1.
 
 **Who did what**
 
-- **Pu Jayani:** the idea, the product decisions, the art direction, and trying Pip with real pairs.
-- **Claude (AI):** helped write the code, closed the gaps, fixed the errors and made the commits. It also helped make the art in Kleki, to Jayani's direction.
+- **Pu Jayani:** the idea, the product decisions, the art direction, and trying Pip with real pairs and hand drew each and every art in kleki art platform.
+- **Claude (AI):** helped correct the  errors code, closed the gaps,  and made the commits. 
 
 The coaching uses no AI. One small open model looks for worrying words, for safety only.
 
