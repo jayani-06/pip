@@ -32,6 +32,8 @@ The coaching uses no AI. One small open model looks for worrying words, for safe
 
 The scenes, landscapes, plants, bridge, characters and faces on the site were painted in [Kleki](https://kleki.com), a free painting app, with its pen, blend brush, chalk tip, lasso and layers. Full-size versions are in [`kleki art/`](kleki%20art). The brush lettering is Ma Shan Zheng, a free font (SIL Open Font License). The movement is code: blinking, flying, plants growing in and swaying, water, rain and petals.
 
+![Pip and friends](kleki%20art/cast.webp)
+
 ![Scenes painted in Kleki](kleki%20art/overview.webp)
 
 ## Run it

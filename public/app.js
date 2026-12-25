@@ -16,7 +16,7 @@ import { startFx, stopFx, burst, ripple, ping, toggleSound } from './fx.js';
 const $ = (q) => document.querySelector(q), app = $('#app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const draw = (n, cls = 'scene1') => pic(n, cls);
-const pic = (n, cls = '', alt = '') => `<img src="art/${n}.webp" alt="${alt}" class="${cls}">`;
+const pic = (n, cls = '', alt = '') => `<img src="art/${n}.webp?v=3" alt="${alt}" class="${cls}">`;
 const mode = $('meta[name=mode]')?.content, website = mode === 'website', still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const mem = { get: () => { try { return JSON.parse(localStorage.getItem('pip:done')) || []; } catch { return []; } }, add: (id) => { try { localStorage.setItem('pip:done', JSON.stringify([...new Set([...mem.get(), id])])); } catch { /* private window */ } } };
 // What this device remembers: finished stories, your pairs, your language. Half-written words last only as long as the tab.
