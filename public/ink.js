@@ -31,7 +31,7 @@ export function seeded(s) { return () => { s = (s + 0x6D2B79F5) | 0; let t = Mat
 const SHAPES = [['p', .51], ['t', .815], ['l', 1.85]], held = {};
 /** The painted plants (or bridge) of landscape i. They grow in from both banks. Call step(dt) until it returns true. */
 export function plants(i, w, h) {
-  const near = SHAPES.reduce((a, b) => Math.abs(Math.log(b[1] * h / w)) < Math.abs(Math.log(a[1] * h / w)) ? b : a)[0], src = `art/grow-${i}-${near}.webp`, pic = held[src] ??= Object.assign(new Image(), { src });
+  const near = SHAPES.reduce((a, b) => Math.abs(Math.log(b[1] * h / w)) < Math.abs(Math.log(a[1] * h / w)) ? b : a)[0], src = `art/grow-${i}-${near}.webp?v=2`, pic = held[src] ??= Object.assign(new Image(), { src });
   const cv = document.createElement('canvas'), d = Math.min(devicePixelRatio || 1, 1.6), W = cv.width = Math.round(w * d), H = cv.height = Math.round(h * d), x = cv.getContext('2d'), r = seeded(i + 5), far = Math.hypot(W * .5, H) * 1.12, LAST = 2.6; let t = 0, done = false, fit = null;
   // On a very wide screen the two banks move apart instead of stretching.
   const fitted = () => { const f = document.createElement('canvas'), y = f.getContext('2d'), m = pic.naturalWidth / 2, n = pic.naturalHeight, half = Math.min(W, H * m * 2 / n * 1.6) / 2; f.width = W; f.height = H; y.drawImage(pic, 0, 0, m, n, 0, 0, half, H); y.drawImage(pic, m, 0, m, n, W - half, 0, half, H); return f; };
