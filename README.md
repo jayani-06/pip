@@ -22,11 +22,17 @@
 
 I've tried Pip with real pairs, but that isn't a study. The tests show that the rules hold, not that they help anyone. It isn't therapy, and clinicians should design the safety part before real use. More under [Known limits](#known-limits).
 
-## How it was made
+## About
 
-By Pu Jayani for the Wysa product internship, Problem 1, working with Claude (Anthropic). Claude wrote the code and tests and drew the pictures in code. I chose what to build, what to change and what to drop. No AI is used in the coaching. One small open model looks for worrying words, for safety only.
+Designed and directed by Pu Jayani for the Wysa product internship, Problem 1.
 
-![Drawings from the friend's side of Pip](docs/drawings.webp)
+The coaching uses no AI. One small open model looks for worrying words, for safety only.
+
+## The art
+
+The ink-wash pictures in [`kleki art/`](kleki%20art) were painted in [Kleki](https://kleki.com), a free painting app, with its pen, chalk tip, lasso and layers: 24 scenes, 8 landscapes, the characters, and the feeling faces.
+
+![Scenes painted in Kleki](kleki%20art/overview.webp)
 
 ## Run it
 
@@ -55,7 +61,6 @@ node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 - `lib/moves.js` nine thinking habits (six for decisions, three for hard moments), their questions, and why each works
 - `lib/loop.js` the coaching: plain rules, no AI. Pip asks a question, the person taps clearer, the same, heavier, "I don't know" or "this isn't me", and that tap decides what comes next. It ends in one small step, and the next visit starts with how that step went
 - `lib/nest.js` hard moments and getting started: what Pip offers, what it remembers, and the second look
-- `art/friend.js` the friend's drawings: 24 scenes, 18 faces and 3 needs. Run `python3 art/render.py try- face- need-` to repaint them
 - `lib/clue.js` which questions fit a clue, and what the coach has learned. `lib/example.js` plays the example pair
 - `lib/practice.js` the practice rounds. Their answers are our own idea of good coaching, not checked by anyone trained in counselling
 - `lib/desk.js` one pair kept in memory, for the cloud and for practising alone
@@ -66,10 +71,8 @@ node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 - `lib/hindi.js` the thinker's side in Hindi
 - `lib/core.js` two people on two devices. The `view` function is the wall between them
 - `lib/stories.js`, `lib/papers.js` the six friends and the research
-- `public/ink.js` the painting on screen: a finished ink landscape with water, rain and ink drops moving on it, and a brush that paints the plants stroke by stroke
-- `art/landscape.js` paints the eight landscapes pixel by pixel. `python3 art/landscape.py` saves them (needs Playwright)
+- `public/ink.js` the moving background: water, rain and ripples over the landscape pictures
 - `public/thread.js` the knot in the examples
-- `art/` the animals, Pip and the lotuses, drawn in code. `python3 art/render.py` repaints them (needs Playwright). It also makes older backgrounds that the site no longer uses
 - `public/fx.js` petals, fireflies, ripples and sound
 - `test/` runs every story through the real rules, and checks what must not cross between two people
 
@@ -81,7 +84,7 @@ node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 
 - **The loop:** `test/loop.test.js` walks 1.8 million paths across the six ways in. Each one ends within five questions, never repeats a question, never asks one the coach unticked, reaches a small step unless the person stops, and stops after two "heavier" taps. With a problem in mind, the coach's question is always asked (except when only looking for a smaller step). For someone who can't name it or has too much on, it waits until something feels lighter, and is asked only if it makes sense without a named problem. Someone with no motivation, or who feels empty, is never asked one. Empty rounds have three questions at most and stop at the first "heavier". That shows the rules hold, not that they help anyone.
 - **Safety:** phrases (`lib/care.js`) stop a session when the sign is clear. The small model can only make Pip ask. On 35 new messages, both together caught 9 of 10 worrying ones and also asked on 3 of 25 ordinary ones. It asks at most once a round. It still misses some, so a "Not okay right now?" button and the helpline are on every writing screen. If someone has felt low for two weeks or more, or comes in low three times running, Pip suggests a doctor or counsellor and asks plainly about thoughts of not wanting to live. That screen follows published evidence that asking doesn't raise such thoughts, but no clinician has reviewed it. Clinicians should design the real thing.
-- Claude wrote the training examples (`train/examples/`) and the test sentences, so these numbers are a rough guide, not a study.
+- The training examples (`train/examples/`) and the test sentences are made up, so these numbers are a rough guide, not a study.
 - The model reads English only. Hindi and Tamil rely on phrases.
 - **Not measured:** the scores in `lib/nest.js`, the three visits per card and the path switching are sensible guesses. Trying Pip with a few pairs can't show whether they're right.
 - **18 and over:** each person is asked once. Pip can't check the answer.
