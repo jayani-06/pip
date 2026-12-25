@@ -30,7 +30,7 @@ The coaching uses no AI. One small open model looks for worrying words, for safe
 
 ## The art
 
-The scenes, landscapes, characters and faces on the site were painted in [Kleki](https://kleki.com), a free painting app, with its pen, chalk tip, lasso and layers. Full-size versions are in [`kleki art/`](kleki%20art). The movement is code: blinking, flying, water, rain and petals, along with small extras such as the bridge.
+The scenes, landscapes, plants, bridge, characters and faces on the site were painted in [Kleki](https://kleki.com), a free painting app, with its pen, chalk tip, lasso and layers. Full-size versions are in [`kleki art/`](kleki%20art). The movement is code: blinking, flying, plants growing in and swaying, water, rain and petals.
 
 ![Scenes painted in Kleki](kleki%20art/overview.webp)
 
