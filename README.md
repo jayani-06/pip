@@ -68,7 +68,7 @@ flowchart TD
   EASY --> M
   GENTLE --> M
   M -->|"no"| Q
-  M -->|"yes"| DEEP["If the visit went gently, one optional line:<br/>what do you understand now,<br/>or why this step?"]
+  M -->|"yes"| DEEP["If the visit went gently, they can tap what changed,<br/>or what they're still unsure about.<br/>Or skip it"]
   DEEP --> SHARE["The friend chooses what to share.<br/>'Nothing I wrote' is already picked"]
   REST --> SHARE
   SHARE --> BOX["Pip lists exactly<br/>what the coach will see"]
@@ -128,7 +128,8 @@ node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 - **Example pair** (`#example`): made-up people played through the real rules, so one person can try both sides.
 - **One coach, many people** (`#many`): eight made-up pairs on one page. No ranking, and a hard night shows as "Nothing new".
 - **Stopping:** "That's enough for today" ends a visit in one tap, and a waiting question can be turned down. The coach isn't told. Their side looks the same whether a question was opened, stopped, turned down or left alone (`test/clue.test.js`). The cost is that a coach sometimes hears nothing and won't know why.
-- **Better questions, not more:** a visit is still five questions at most. A worry that won't stop can meet "What are you assuming here?", and a decision can meet three points of view at once. When a visit went gently, the last screen offers one optional line: what they understand now, or why this step makes sense. It never appears after anything heavier, on a low or hard day, or two visits running (`calm` and `deeper` in `lib/loop.js`).
+- **Better questions, not more:** a visit is still five questions at most. A worry that won't stop can meet "What are you assuming here?", and a decision can meet three points of view at once. When a visit went gently, the last screen asks "Did anything change in how you see it?" The friend can tap one or skip it: they see it differently, questioned something they'd assumed, found another possibility, know why this step, or are still unsure. They write one line beside what they started with, and it's kept privately under "How my thinking has changed". It never appears after anything heavier, on a low or hard day, or two visits running (`calm` and `deeper` in `lib/loop.js`).
+- **Feeling helped and thinking better are kept apart:** a tap says how a question felt. A closing line is the friend's own account of what changed, and it's offered even when nothing feels clearer, because doubting an assumption can feel worse. Neither one is proof. The only check on reasoning is a new problem answered without Pip, compared without knowing which answer came first. The three are never added together (`#test`).
 - **What the coach hopes for:** after picking a question, the coach can write what they hope the friend will notice. Only the coach sees it, and it comes back beside how the question felt.
 - **Pip's own pick:** when the coach answers a clue, Pip notes the question its own rule would have chosen (`pipPick` in `lib/clue.js`) and shows it only after the coach's has landed. It can't say which was better, because only one was asked.
 - **How I'd find out if Pip works** (`#test`): the riskiest guess, what to measure, and what would count against it.
