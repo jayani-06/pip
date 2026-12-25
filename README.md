@@ -68,7 +68,8 @@ flowchart TD
   EASY --> M
   GENTLE --> M
   M -->|"no"| Q
-  M -->|"yes"| SHARE["The friend chooses what to share.<br/>'Nothing I wrote' is already picked"]
+  M -->|"yes"| DEEP["If the visit went gently, one optional line:<br/>what do you understand now,<br/>or why this step?"]
+  DEEP --> SHARE["The friend chooses what to share.<br/>'Nothing I wrote' is already picked"]
   REST --> SHARE
   SHARE --> BOX["Pip lists exactly<br/>what the coach will see"]
   BOX -->|"finish"| SENT["The coach gets only that list"]
@@ -76,7 +77,7 @@ flowchart TD
   classDef rule fill:#cfe9df,stroke:#2f6b5c,color:#2f2a48
   classDef soft fill:#fcecc0,stroke:#b3862f,color:#2f2a48
   classDef share fill:#efe3fb,stroke:#6b5b95,color:#2f2a48
-  class ON,AGAIN,EASY rule
+  class ON,AGAIN,EASY,DEEP rule
   class GENTLE,REST,QUIET soft
   class SHARE,BOX,SENT share
 ```
@@ -127,6 +128,8 @@ node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 - **Example pair** (`#example`): made-up people played through the real rules, so one person can try both sides.
 - **One coach, many people** (`#many`): eight made-up pairs on one page. No ranking, and a hard night shows as "Nothing new".
 - **Stopping:** "That's enough for today" ends a visit in one tap, and a waiting question can be turned down. The coach isn't told. Their side looks the same whether a question was opened, stopped, turned down or left alone (`test/clue.test.js`). The cost is that a coach sometimes hears nothing and won't know why.
+- **Better questions, not more:** a visit is still five questions at most. A worry that won't stop can meet "What are you assuming here?", and a decision can meet three points of view at once. When a visit went gently, the last screen offers one optional line: what they understand now, or why this step makes sense. It never appears after anything heavier, on a low or hard day, or two visits running (`calm` and `deeper` in `lib/loop.js`).
+- **What the coach hopes for:** after picking a question, the coach can write what they hope the friend will notice. Only the coach sees it, and it comes back beside how the question felt.
 - **Pip's own pick:** when the coach answers a clue, Pip notes the question its own rule would have chosen (`pipPick` in `lib/clue.js`) and shows it only after the coach's has landed. It can't say which was better, because only one was asked.
 - **How I'd find out if Pip works** (`#test`): the riskiest guess, what to measure, and what would count against it.
 - **The friend's side:** what helped comes first next time. On a later visit Pip asks "Looking back, did it help?", because getting away from a problem can feel lighter too.
@@ -163,7 +166,7 @@ node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 - **Safety:** phrases (`lib/care.js`) stop a session when the sign is clear. The small model can only make Pip ask. On 35 new messages, both together caught 9 of 10 worrying ones and also asked on 3 of 25 ordinary ones. It asks at most once a round. It still misses some, so a "Not okay right now?" button and the helpline are on every writing screen. If someone has felt low for two weeks or more, or comes in low three times running, Pip suggests a doctor or counsellor and asks plainly about thoughts of not wanting to live. That screen follows published evidence that asking doesn't raise such thoughts, but no clinician has reviewed it. Clinicians should design the real thing.
 - The training examples (`train/examples/`) and the test sentences are made up, so these numbers are a rough guide, not a study.
 - The model reads English only. Hindi and Tamil rely on phrases.
-- **Not measured:** the scores in `lib/nest.js`, the three visits per card and the path switching are sensible guesses. Trying Pip with a few pairs can't show whether they're right.
+- **Not measured:** the scores in `lib/nest.js`, the three visits per card and the path switching are sensible guesses. Trying Pip with a few pairs can't show whether they're right. The same goes for the deeper questions: nobody has tested yet whether they lead to better thinking.
 - **18 and over:** each person is asked once. Pip can't check the answer.
 - **Links:** each opens once and gives that device its own key, in a cookie the page can't read (`lib/door.js`). `test/door.test.js` tries the ways in: a reused link, a copied address, the coach opening the friend's link, a race, an expired device link, a guessed PIN. The database record is scrambled, and unlocking it takes a key from someone's device. It can't stop someone holding an unlocked phone, or someone who opens an invitation before the right person does. Pip's server still reads words while it handles them, so this isn't end-to-end encryption. No security specialist has reviewed it.
 - Hindi covers the thinker's side only, and a Hindi speaker hasn't checked it yet.

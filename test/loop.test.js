@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MOVES, wording } from '../lib/moves.js';
-import { ASK, KINDS, MOST, TAPS, DOORS, ROUTES, OPEN, PICKS, NOTES, LOW, SINCE, suits, next, words, picks, outcome, cards, flat, PRIVATE } from '../lib/loop.js';
+import { ASK, KINDS, MOST, TAPS, DOORS, ROUTES, OPEN, PICKS, NOTES, LOW, SINCE, suits, next, DEEP, deeper, words, picks, outcome, cards, flat, PRIVATE } from '../lib/loop.js';
 import { guard } from '../lib/engine.js';
 import { HI, WORDS } from '../lib/hindi.js';
 import { core } from '../lib/core.js';
@@ -48,7 +48,7 @@ test('every question is a question, suits something, and exists in Hindi', () =>
   for (const s of Object.keys(ASK).filter((k) => k !== 'back')) { if (suits[s]) assert.equal(suits[s].length, ASK[s].length); assert.equal(HI.loop[s].length, ASK[s].length); for (const q of ASK[s]) assert.equal(guard(q), null, q); }
   for (const k of ['nohelp', 'notyet']) { assert.equal(guard(ASK.back[k]), null); assert.ok(HI.loop.back[k]); }
   for (const m of MOVES) { assert.equal(suits[m.id].length, wording.count(m.id)); assert.equal(HI.ask[m.id].length, wording.count(m.id)); }
-  for (const x of [...Object.values(PICKS).flatMap((p) => Object.values(p).flat()), ...Object.values(DOORS), ...Object.values(SINCE), ...Object.values(NOTES)]) assert.ok(WORDS[x], `no Hindi for: ${x}`);
+  for (const x of [...Object.values(PICKS).flatMap((p) => Object.values(p).flat()), ...Object.values(DOORS), ...Object.values(SINCE), ...Object.values(NOTES), ...Object.values(DEEP)]) assert.ok(WORDS[x], `no Hindi for: ${x}`);
   for (const s of Object.values(suits).flat()) assert.ok(s.every((k) => KINDS[k]));
 });
 test('it changes with the person', () => {
@@ -95,4 +95,18 @@ test('two weeks, or three low visits in a row, is met with help and one plain qu
   low('long'); x.act('heard', { reply: 'no' }); assert.equal(x.me().open.support, false); end(); low('long'); assert.equal(x.me().open.support, false, 'not every single time'); end(); low('today'); end(); low('today'); assert.equal(x.me().open.support, true); x.act('heard', { reply: 'skip' }); assert.ok(x.me().open.question);
   const y = start(); y.act('draft', { door: 'okay', clear: 4, since: 'long' }); assert.equal(y.me().open.support, false); assert.equal(y.act('draft', {}).ok, true);
   const z = start(); assert.equal(z.act('draft', { door: 'numb', clear: 1, text: 'I want to die' }).kind, 'self'); assert.equal(z.me().open, null);
+});
+
+// ---------- one deeper thought, only when there's room for it ----------
+const go = (x, kind = 'person', feel = 'clearer', clear = 2) => { x.act('draft', { text: D, kind, clear }); while (!x.me().open.end) answer(x, 'Papaya I will ask him on Friday', x.me().open.stage === 'wide' ? feel : 'clearer'); };
+test('the deeper question fits the visit: words for what changed, or a reason for the step', () => {
+  assert.equal(deeper('person', 2, null, 'x'), null, 'not before they say how clear it is'); assert.equal(deeper('person', 2, 4, 'x'), 'now'); assert.equal(deeper('ahead', 2, 4, 'x'), 'why'); assert.equal(deeper('person', 3, 3, 'x'), 'why'); assert.equal(deeper('person', 3, 2, null), null);
+});
+test('it is optional, never twice running, and never after a heavy, low or hard visit', () => {
+  const x = start(); go(x); assert.equal(x.me().open.calm, true); const n = x.me().open.n; assert.ok(n <= MOST); x.act('finish', { clear: 4 }); assert.equal(x.me().open, null, 'empty is fine'); x.act('checkin', { how: 'helped' }); go(x); assert.equal(x.me().open.calm, false, 'not two visits in a row'); x.act('finish', { clear: 4 }); x.act('checkin', { how: 'helped' }); go(x, 'person', 'heavier'); assert.equal(x.me().open.calm, false, 'nothing extra after something heavy');
+  for (const door of ['numb', 'flat', 'much', 'fog', 'okay', 'panic', 'big']) { const y = start(); y.act('draft', { door, clear: 1 }); y.act('stop'); assert.equal(y.me().open.calm, false, door); }
+});
+test('what they worked out is theirs: checked for danger, shared only with their answers, and removable', () => {
+  const x = start(), b = { clear: 4, deep: 'Kumquat was busy, not angry. Call 98765 43210' }; go(x); assert.equal(x.act('finish', { clear: 4, deep: 'I want to die' }).kind, 'self'); assert.ok(x.me().open, 'nothing saved'); x.act('finish', b); assert.match(x.me().found[0].text, /Kumquat/); assert.ok(!/Kumquat|deep/.test(JSON.stringify(x.boss()))); x.act('forget', { i: x.me().found[0].i }); assert.deepEqual(x.me().found, []);
+  const y = start(); go(y); y.act('finish', { ...b, share: 'all' }); const l = y.boss().sent[0].lines.at(-1); assert.equal(l.q, DEEP.now); assert.match(l.a, /Kumquat/); assert.ok(!/98765/.test(l.a)); const z = start(); go(z); z.act('finish', { ...b, share: 'step' }); assert.ok(!/Kumquat/.test(JSON.stringify(z.boss())));
 });

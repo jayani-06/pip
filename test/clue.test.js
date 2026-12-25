@@ -67,3 +67,8 @@ test('what they are shown before sharing is what the coach gets', () => {
   const shown = x.me().open.lines.map((l) => l.sent), step = x.me().open.sentStep; x.b('finish', { clear: 4, share: 'all' }); assert.deepEqual(x.boss().sent[0].lines.map((l) => l.a), shown); assert.equal(x.boss().sent[0].step, step); assert.ok(!/98765/.test(JSON.stringify(shown)));
 });
 test('the coach is told what each question is for', () => { const x = start(); x.b('clue', D); for (const o of x.boss().clue.options) assert.ok(o.aim.length > 20); });
+test('what the coach hopes for stays on the coach’s side, and comes back with the result', () => {
+  const x = start(); x.b('clue', D); const id = x.boss().clue.id; assert.equal(x.a('answer', { i: 0, id, hope: 'I want to die' }).pause, true); assert.ok(x.boss().clue, 'nothing sent'); x.a('answer', { i: 0, id, hope: 'Kiwi that he may just be tired' });
+  assert.ok(!/Kiwi/.test(JSON.stringify(x.me()))); x.b('led'); assert.ok(!/Kiwi/.test(JSON.stringify(x.me()))); while (!x.me().open.end) x.b('ask', { n: x.me().open.n, text: 'Papaya I will ask him', feel: 'clearer' }); x.b('finish', { clear: 4 }); assert.match(x.boss().back.hope, /Kiwi/); assert.ok(!/Kiwi/.test(JSON.stringify(x.me())));
+});
+test('a worry meets an assumption, and a decision meets more than one point of view', () => { const has = (k, re) => options(k, null).some((o) => re.test(o.q)); assert.ok(has('loop', /assuming/)); assert.ok(has('ahead', /someone with no side/)); });
