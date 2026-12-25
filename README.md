@@ -18,6 +18,63 @@
 3. **`lib/loop.js`**: the coaching. Plain rules, no AI.
 4. **`test/clue.test.js`** and **`test/wall.test.js`**: checks that private words stay private.
 
+## How it works, technically
+
+**1. What happens when someone sends something**
+
+```mermaid
+flowchart TD
+  F["Friend's browser"] -->|"writes or taps"| API
+  C["Coach's browser"] -->|"picks a question"| API
+  API["Pip's server<br/>api/[name].js"] --> DOOR{"Does this device hold<br/>the right key?<br/>lib/door.js"}
+  DOOR -->|"no"| STOP["Nothing opens"]
+  DOOR -->|"yes"| ROLE{"Who sent it?"}
+  ROLE -->|"coach"| RULES
+  ROLE -->|"friend"| SAFE{"Safety check on the words<br/>phrases: lib/care.js<br/>small AI model: lib/mind.js"}
+  SAFE -->|"worrying"| HELP["Pauses before saving,<br/>checks in, shows a helpline"]
+  HELP -.->|"unclear sign, and the friend says they're okay"| RULES
+  SAFE -->|"nothing found"| RULES["Pip's rules, no AI<br/>lib/core.js, lib/loop.js, lib/clue.js"]
+  RULES --> DB[("Upstash Redis<br/>one encrypted record per pair")]
+  DB --> VIEW{"The wall<br/>view() in lib/core.js"}
+  VIEW -->|"friend's view"| FV["Their own words and next question"]
+  VIEW -->|"coach's view"| CV["Kind of problem, one chosen line,<br/>how the question felt,<br/>and only the words the friend shares"]
+  classDef ai fill:#efe3fb,stroke:#6b5b95,color:#2f2a48
+  classDef rule fill:#cfe9df,stroke:#2f6b5c,color:#2f2a48
+  classDef wall fill:#fcecc0,stroke:#b3862f,color:#2f2a48
+  class SAFE,HELP ai
+  class RULES rule
+  class VIEW,DOOR wall
+```
+
+Green is plain rules. Purple is the safety check, the only place AI is used. Yellow is where Pip decides who may open or see something.
+
+**2. How Pip picks the next question**
+
+```mermaid
+flowchart TD
+  Q["Pip asks a question"] --> T{"How did it feel?"}
+  T -->|"clearer"| ON["Move on to the next stage"]
+  T -->|"the same"| AGAIN["Try another way in"]
+  T -->|"I don't know"| EASY["Ask something easier"]
+  T -->|"this isn't me"| AGAIN
+  T -->|"heavier"| H{"Second heavier tap?"}
+  H -->|"no"| GENTLE["Ask something gentler"]
+  H -->|"yes"| REST["Stop and rest"]
+  ON --> M{"Small step reached,<br/>or five questions asked?"}
+  AGAIN --> M
+  EASY --> M
+  GENTLE --> M
+  M -->|"no"| Q
+  M -->|"yes"| END["The friend finishes, and chooses<br/>what the coach may see"]
+  REST --> END
+  classDef rule fill:#cfe9df,stroke:#2f6b5c,color:#2f2a48
+  classDef soft fill:#fcecc0,stroke:#b3862f,color:#2f2a48
+  class ON,AGAIN,EASY rule
+  class GENTLE,REST soft
+```
+
+This is the usual path. Someone who feels empty or has no motivation gets shorter rounds that stop at the first "heavier", and hard moments like panic follow their own rules in `lib/nest.js`.
+
 ## What this doesn't show
 
 I've tried Pip with real pairs, but that isn't a study. The tests show that the rules hold, not that they help anyone. It isn't therapy, and clinicians should design the safety part before real use. More under [Known limits](#known-limits).
