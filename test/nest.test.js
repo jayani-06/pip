@@ -39,7 +39,7 @@ test('a hard moment leaves no trace on the coach’s side, not even that it happ
 });
 test('getting started: one small thing, a first step, and a smaller one if it did not happen', () => {
   const x = start(); x.act('draft', { door: 'big', clear: 2 }); assert.equal(x.me().open.card.name, TRY.corner.name); tap(x, 'clearer', ''); assert.equal(x.me().open.stage, 'go'); tap(x, 'clearer', 'One page after dinner'); assert.equal(x.me().open.end, 'done'); x.act('finish', { clear: 4, share: 'none' });
-  assert.equal(x.me().checkin.step, 'One page after dinner'); x.act('checkin', { how: 'notyet' }); assert.equal(x.me().open.question, ASK.smaller[0]); tap(x, 'clearer', 'Half a page tonight'); assert.equal(x.me().open.step, 'Half a page tonight');
+  assert.equal(x.me().checkin.step, 'One page after dinner'); x.act('checkin', { how: 'notyet', smaller: true }); assert.equal(x.me().open.question, ASK.smaller[0]); tap(x, 'clearer', 'Half a page tonight'); assert.equal(x.me().open.step, 'Half a page tonight');
   const y = start(); y.act('draft', { door: 'tired', clear: 2 }); tap(y, 'clearer', ''); assert.equal(y.me().open.end, 'done', 'rest does not come with homework');
 });
 test('two answers that are not lighter bring an offer to switch, once', () => {

@@ -253,3 +253,4 @@ h1,h2:not(.q):not(.say),.brand{font-family:Brush,Cormorant,Georgia,serif;font-we
 .night,.samples,.home .hero{overflow:clip}
 /* the headline always fits its column, with room for the tails of f and g */
 .home .pitch{container-type:inline-size}.home .pitch h1{font-size:clamp(34px,13.4cqi,68px)}.inked span{padding-bottom:.34em;margin-bottom:-.3em}.pitch h1 span+span{padding-bottom:.42em;margin-bottom:-.04em}.pitch h1 span+span::after{bottom:.06em}
+.clue .marks .why{font-size:15px;font-weight:400;color:var(--mute);line-height:1.35}.clue .marks [aria-pressed=true] .why{color:var(--ink)}.enough{display:grid!important;justify-items:center;gap:10px}

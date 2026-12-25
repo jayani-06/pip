@@ -114,6 +114,7 @@ node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 - **The clue:** for one problem at a time, the friend can ask the coach to pick a question. Only the kind of thing and one optional line go across. The coach picks from up to five questions that fit, can't add a message, and later sees how it felt.
 - **Example pair** (`#example`): made-up people played through the real rules, so one person can try both sides.
 - **One coach, many people** (`#many`): eight made-up pairs on one page. No ranking, and a hard night shows as "Nothing new".
+- **Stopping:** "That's enough for today" ends a visit in one tap, and a waiting question can be turned down. The coach isn't told. Their side looks the same whether a question was opened, stopped, turned down or left alone (`test/clue.test.js`). The cost is that a coach sometimes hears nothing and won't know why.
 - **Pip's own pick:** when the coach answers a clue, Pip notes the question its own rule would have chosen (`pipPick` in `lib/clue.js`) and shows it only after the coach's has landed. It can't say which was better, because only one was asked.
 - **How I'd find out if Pip works** (`#test`): the riskiest guess, what to measure, and what would count against it.
 - **The friend's side:** what helped comes first next time. On a later visit Pip asks "Looking back, did it help?", because getting away from a problem can feel lighter too.

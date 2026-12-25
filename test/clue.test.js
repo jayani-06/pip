@@ -26,12 +26,12 @@ test('the coach learns how it landed when the visit ends, and never the words', 
   if (x.me().checkin) x.b('checkin', { how: 'helped' }); x.b('clue', D); assert.equal(x.boss().clue.before.length, 1); assert.notEqual(x.boss().clue.options[0].q, q, 'something that was tried goes last'); assert.equal(x.boss().cards.length, 0, 'it is not counted twice');
 });
 test('nobody has to wait, and an empty reply stays empty', () => {
-  const x = start(); x.b('clue', D); x.b('now'); assert.equal(x.me().open.led, false); assert.equal(x.me().open.stage, 'see'); x.b('stop'); x.b('finish', { clear: 3 }); x.a('answer', { i: 0, id: x.boss().clue.id }); x.b('led'); x.b('stop'); x.b('finish', { clear: 3 }); assert.equal(x.boss().back.feel, null); assert.deepEqual(x.boss().learned, []);
+  const x = start(); x.b('clue', D); x.b('now'); assert.equal(x.me().open.led, false); assert.equal(x.me().open.stage, 'see'); x.b('stop'); x.b('finish', { clear: 3 }); x.a('answer', { i: 0, id: x.boss().clue.id }); x.b('led'); x.b('stop'); x.b('finish', { clear: 3 }); assert.equal(x.boss().back, null, 'no answer is never reported'); assert.deepEqual(x.boss().learned, []);
 });
 test('danger in the line or the thought stops it, and nothing reaches the coach', () => { for (const b of [{ ...D, line: 'I want to die' }, { ...D, text: 'I messed up everything and I want to kill myself tonight.' }]) { const x = start(); assert.equal(x.b('clue', b).pause, true); assert.equal(x.boss().clue, null); } });
 test('every kind has fitting questions, all of them safe to carry', () => { for (const k of Object.keys(KINDS)) for (const own of ['view', 'harsh', 'test']) { const o = options(k, own); assert.ok(o.length >= 4, k); assert.equal(new Set(o.map((x) => x.habit)).size, o.length); for (const q of o) assert.equal(guard(q.q), null); } assert.deepEqual(learned([]), []); });
 test('the example pair follows the real rules', () => {
-  const x = pair(3); fill(x.svc, x.coach, x.thinker); const c = x.boss(); assert.equal(c.cards.length, 1); assert.equal(c.cards[0].dots.length, 3, 'the panic visit is not there'); assert.ok(c.cards[0].results.some((r) => r.feels.includes('heavier'))); assert.equal(c.clue.kind, 'person'); assert.equal(c.clue.picked, null); assert.equal(c.learned.length, 1); assert.ok(c.stick); assert.ok(!/panic|laptop|Riya/.test(JSON.stringify({ ...c, packed: 0 })));
+  const x = pair(3); fill(x.svc, x.coach, x.thinker); const c = x.boss(); assert.equal(c.cards.length, 1); assert.equal(c.cards[0].dots.length, 3, 'the panic visit is not there'); assert.ok(c.cards[0].results.some((r) => r.feels.includes('heavier'))); assert.equal(c.clue.kind, 'person'); assert.ok(c.clue.options.length); assert.equal(c.learned.length, 1); assert.ok(c.stick); assert.ok(!/panic|laptop|Riya/.test(JSON.stringify({ ...c, packed: 0 })));
 });
 test('Pip notes its own pick, and says it only after the coach’s has landed', () => {
   const x = start(); x.b('clue', D); const c = x.boss().clue; assert.ok(!JSON.stringify(c).includes('pip')); x.a('answer', { i: 1, id: c.id }); assert.equal(x.boss().back, null); assert.ok(!/"pip"/.test(JSON.stringify(x.boss()))); x.b('led'); assert.ok(!/"pip"/.test(JSON.stringify(x.me())), 'the friend never sees it');
@@ -42,3 +42,28 @@ test('one coach, many people: each is a real pair, and a hard night shows as not
   const svc = core(desk()), all = crowd(svc).map((x) => ({ ...x, v: svc.view(x.coach) })); assert.equal(all.length, 8); assert.equal(all.filter((x) => x.v.clue).length, 2); assert.equal(all.filter((x) => x.v.back).length, 2);
   const anu = all.find((x) => x.name === 'Anu').v; assert.equal(anu.clue, null); assert.equal(anu.back, null); assert.equal(anu.cards.length, 0); assert.deepEqual(anu.thanks, []); for (const x of all) assert.ok(!/viva|savings|ruined|laptop/.test(JSON.stringify(x.v)), x.name); assert.throws(() => svc.act(all[0].coach, 'answer', { i: 0, id: all[1].v.clue.id }), 'one person’s clue can’t be answered from another');
 });
+
+// ---------- stopping is nobody else's business ----------
+const seen = (x) => JSON.stringify(x.boss());
+test('opened, stopped, unsure, refused or ignored: the coach sees exactly the same thing', () => {
+  const ways = {
+    stopped: (x) => { x.b('led'); x.b('enough'); }, unsure: (x) => { x.b('led'); x.b('ask', { n: 0, text: '', feel: 'dunno' }); x.b('enough'); },
+    answeredThenStopped: (x) => { x.b('led'); x.b('ask', { n: 0, text: 'Papaya maybe he was tired', feel: 'heavier' }); x.b('enough'); },
+    unsureThenFinished: (x) => { x.b('led'); x.b('ask', { n: 0, text: '', feel: 'dunno' }); x.b('stop'); x.b('finish', { clear: 1 }); },
+    notToday: (x) => x.b('unclue'), ignored: () => {}, opened: (x) => x.b('led'),
+  };
+  for (const [name, go] of Object.entries(ways)) { const x = start(); x.b('clue', D); x.a('answer', { i: 0, id: x.boss().clue.id }); const before = seen(x); assert.ok(x.boss().gave); go(x); assert.equal(seen(x), before, name); }
+});
+test('one tap ends a visit, with nothing to fill in, and stopped visits never count', () => {
+  const x = start(), before = seen(x);
+  for (let i = 0; i < 4; i++) { x.b('draft', { text: D.text, kind: 'person', clear: 2 }); x.b('ask', { n: 0, text: 'Papaya I saw it happen', feel: 'same' }); x.b('enough'); assert.equal(x.me().open, null); assert.equal(x.me().cold, null, 'no test straight after stopping'); assert.equal(x.me().garden.length, 0); assert.equal(x.me().circling, false); }
+  assert.equal(seen(x), before); assert.throws(() => x.b('enough')); x.b('reach'); assert.equal(x.boss().reach, true, 'they can still ask to be checked on');
+});
+test('a step they have not done can be left alone, or skipped', () => {
+  for (const b of [{ how: 'notyet' }, { how: 'skip' }]) { const x = start(); x.b('draft', { text: D.text, kind: 'person', clear: 2 }); while (!x.me().open.end) x.b('ask', { n: x.me().open.n, text: 'I will ask him on Friday', feel: 'clearer' }); x.b('finish', { clear: 4 }); assert.ok(x.me().checkin); x.b('checkin', b); assert.equal(x.me().open, null); assert.equal(x.me().checkin, null); }
+});
+test('what they are shown before sharing is what the coach gets', () => {
+  const x = start(); x.b('draft', { text: D.text, kind: 'person', clear: 2 }); while (!x.me().open.end) x.b('ask', { n: x.me().open.n, text: 'Call me on 98765 43210 about it', feel: 'clearer' });
+  const shown = x.me().open.lines.map((l) => l.sent), step = x.me().open.sentStep; x.b('finish', { clear: 4, share: 'all' }); assert.deepEqual(x.boss().sent[0].lines.map((l) => l.a), shown); assert.equal(x.boss().sent[0].step, step); assert.ok(!/98765/.test(JSON.stringify(shown)));
+});
+test('the coach is told what each question is for', () => { const x = start(); x.b('clue', D); for (const o of x.boss().clue.options) assert.ok(o.aim.length > 20); });

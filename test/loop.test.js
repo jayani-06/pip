@@ -71,7 +71,7 @@ const answer = (x, text, feel = 'clearer') => x.act('ask', { text, feel, n: x.me
 function round(x, share = 'none') { x.act('draft', { text: D, kind: 'person', clear: 2 }); answer(x, 'Papaya he walked past me'); answer(x, 'Mango maybe he was tired'); answer(x, 'Walnut I will ask him on Friday'); assert.equal(x.me().open.end, 'done'); x.act('finish', { clear: 4, share, topic: 'Friends' }); }
 test('a full round, then the step comes back next time', () => {
   const x = start(); round(x, 'step'); const c = x.boss(); assert.match(c.sent[0].step, /Walnut/); assert.equal(c.cards.length, 0); assert.ok(!/Papaya|Mango|ignored/.test(JSON.stringify(c)));
-  assert.match(x.me().checkin.step, /Walnut/); x.act('checkin', { how: 'notyet' }); assert.equal(x.me().open.question, ASK.back.notyet); answer(x, 'I was scared he would laugh'); assert.equal(x.me().open.stage, 'step', 'not done yet means a smaller step, not a new lecture');
+  assert.match(x.me().checkin.step, /Walnut/); x.act('checkin', { how: 'notyet', smaller: true }); assert.equal(x.me().open.question, ASK.back.notyet); answer(x, 'I was scared he would laugh'); assert.equal(x.me().open.stage, 'step', 'not done yet means a smaller step, not a new lecture');
   answer(x, 'I will send him one text tonight'); x.act('finish', { clear: 4, share: 'none' }); x.act('checkin', { how: 'helped' }); assert.equal(x.me().checkin, null); assert.equal(x.me().open, null); round(x);
   const k = x.boss().cards[0]; assert.equal(k.dots.length, 3); assert.ok(k.results.length); assert.ok(!/did|notyet|helped|"at"|status/.test(JSON.stringify(x.boss().cards)));
 });
