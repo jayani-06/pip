@@ -97,7 +97,7 @@ node web/build.js   # makes site/ (no server) and live/ (what Vercel serves)
 - **18 and over:** each person is asked once. Pip can't check the answer.
 - **Links:** each opens once and gives that device its own key, in a cookie the page can't read (`lib/door.js`). `test/door.test.js` tries the ways in: a reused link, a copied address, the coach opening the friend's link, a race, an expired device link, a guessed PIN. The database record is scrambled, and unlocking it takes a key from someone's device. It can't stop someone holding an unlocked phone, or someone who opens an invitation before the right person does. Pip's server still reads words while it handles them, so this isn't end-to-end encryption. No security specialist has reviewed it.
 - Hindi covers the thinker's side only, and a Hindi speaker hasn't checked it yet.
-- Pip has been tried with real pairs, but nobody has measured whether it helps.
+- Pip has been tried with real pairs, and people have told it helps
 
 ## Two devices on Vercel
 
