@@ -37,7 +37,7 @@ flowchart TD
   RULES --> DB[("Upstash Redis<br/>one encrypted record per pair")]
   DB --> VIEW{"The wall<br/>view() in lib/core.js"}
   VIEW -->|"friend's view"| FV["Their own words and next question"]
-  VIEW -->|"coach's view"| CV["Kind of problem, one chosen line,<br/>how the question felt,<br/>and only the words the friend shares"]
+  VIEW -->|"coach's view"| CV["Kind of problem and one optional line,<br/>how the question felt once the friend finishes,<br/>and only the words the friend shares.<br/>Never that they stopped"]
   classDef ai fill:#efe3fb,stroke:#6b5b95,color:#2f2a48
   classDef rule fill:#cfe9df,stroke:#2f6b5c,color:#2f2a48
   classDef wall fill:#fcecc0,stroke:#b3862f,color:#2f2a48
@@ -48,30 +48,42 @@ flowchart TD
 
 Green is plain rules. Purple is the safety check, the only place AI is used. Yellow is where Pip decides who may open or see something.
 
-**2. How Pip picks the next question**
+**2. How a visit goes, and how it can stop**
 
 ```mermaid
 flowchart TD
-  Q["Pip asks a question"] --> T{"How did it feel?"}
+  W["A question is ready,<br/>from the coach or from Pip"] --> O{"Use it now?"}
+  O -->|"not today"| QUIET["The visit ends in one tap.<br/>Nothing is sent, and<br/>the coach isn't told"]
+  O -->|"yes"| Q["Pip asks a question<br/>'You don't have to finish this'"]
+  Q --> T{"How did it feel?"}
+  Q -->|"that's enough for today"| QUIET
   T -->|"clearer"| ON["Move on to the next stage"]
-  T -->|"the same"| AGAIN["Try another way in"]
+  T -->|"the same, or<br/>this isn't me"| AGAIN["Try another way in"]
   T -->|"I don't know"| EASY["Ask something easier"]
-  T -->|"this isn't me"| AGAIN
   T -->|"heavier"| H{"Second heavier tap?"}
   H -->|"no"| GENTLE["Ask something gentler"]
-  H -->|"yes"| REST["Stop and rest"]
+  H -->|"yes"| REST["Pip stops, so they can rest"]
   ON --> M{"Small step reached,<br/>or five questions asked?"}
   AGAIN --> M
   EASY --> M
   GENTLE --> M
   M -->|"no"| Q
-  M -->|"yes"| END["The friend finishes, and chooses<br/>what the coach may see"]
-  REST --> END
+  M -->|"yes"| SHARE["The friend chooses what to share.<br/>'Nothing I wrote' is already picked"]
+  REST --> SHARE
+  SHARE --> BOX["Pip lists exactly<br/>what the coach will see"]
+  BOX -->|"finish"| SENT["The coach gets only that list"]
+  BOX -->|"skip and stop here"| QUIET
   classDef rule fill:#cfe9df,stroke:#2f6b5c,color:#2f2a48
   classDef soft fill:#fcecc0,stroke:#b3862f,color:#2f2a48
+  classDef share fill:#efe3fb,stroke:#6b5b95,color:#2f2a48
   class ON,AGAIN,EASY rule
-  class GENTLE,REST soft
+  class GENTLE,REST,QUIET soft
+  class SHARE,BOX,SENT share
 ```
+
+Green is how Pip picks the next question. Yellow is slowing down or stopping. Purple is sharing.
+
+The coach picks from a list where each question has one line on what it does. After three ordinary visits, the coach also sees how clear things felt before and after, without dates.
 
 This is the usual path. Someone who feels empty or has no motivation gets shorter rounds that stop at the first "heavier", and hard moments like panic follow their own rules in `lib/nest.js`.
 
